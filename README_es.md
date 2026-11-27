@@ -64,6 +64,9 @@ Qué hace
 - La historia de la desviación en los últimos diez segundos, y el espectro
   con sus picos más claros nombrados.
 - La aguja en escala lineal o fina, en la que los últimos cents se abren.
+- Una respuesta estable para el contrabajo, cuya altura se mueve mientras
+  suena: sin el ataque de cada pulsación, con un promedio más largo y una
+  aguja más lenta.
 - Se ignoran los sonidos que no sobresalen 10 dB del ruido del cuarto,
   aprendido mientras no suena nada.
 - Desviaciones de unos cents para cualquier nota (menú > Desviaciones de las

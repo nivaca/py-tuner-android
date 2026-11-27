@@ -202,6 +202,7 @@ class MainActivity : Activity() {
         strobe.tolerance = s.tolerance
         trace.tolerance = s.tolerance
         needle.scale = s.needleScale
+        needle.response = s.response
         level.gate = s.minLevel
         needle.visibility = if (s.display == "both" || s.display == "needle") View.VISIBLE else View.GONE
         strobe.visibility = if (s.display == "both" || s.display == "strobe") View.VISIBLE else View.GONE

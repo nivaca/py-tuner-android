@@ -21,7 +21,6 @@ import android.util.AttributeSet
 import android.view.View
 import java.util.Locale
 import kotlin.math.cos
-import kotlin.math.exp
 import kotlin.math.ln
 import kotlin.math.max
 import kotlin.math.min
@@ -60,16 +59,15 @@ class NeedleView(context: Context, attrs: AttributeSet? = null) : View(context, 
     private var shown = 0.0  // la posición dibujada, que sigue a la real con algo de inercia
     var tolerance = 1.0
     var scale = "linear"
+    var response = "normal"  // la inercia de la aguja (Display.NEEDLE_LAG)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val density = resources.displayMetrics.density
 
     fun setCents(c: Double?, dt: Double) {
         cents = c
         if (c != null) {
-            val target = c.coerceIn(-Display.NEEDLE_RANGE, Display.NEEDLE_RANGE)
-            // Seguimiento de primer orden, con constante de tiempo de 60 ms.
-            val k = if (dt > 0) 1 - exp(-dt / 0.06) else 1.0
-            shown += (target - shown) * k
+            // Seguimiento de primer orden, con la inercia de la respuesta.
+            shown = Display.follow(shown, c, dt, response)
         }
         invalidate()
     }

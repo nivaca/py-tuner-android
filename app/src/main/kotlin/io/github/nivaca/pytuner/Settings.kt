@@ -26,6 +26,7 @@ data class Settings(
     val learnNoise: Boolean = true,
     val smoothing: Double = 0.5,
     val periods: Double = 16.0,
+    val response: String = "normal",
     val tolerance: Double = 1.0,
     val display: String = "both",
     val strobeMode: String = "vernier",
@@ -42,6 +43,8 @@ data class Settings(
         val DISPLAYS = listOf("both", "needle", "strobe")
         val NEEDLE_SCALES = listOf("linear", "fine")
         val STROBE_MODES = listOf("vernier", "harmonics")
+        // normal, o estable: para el contrabajo y las cuerdas graves que suenan movidas (Tuner.STEADY_*)
+        val RESPONSES = listOf("normal", "steady")
         // raw: sin el tratamiento de la voz (el sonido sin procesar, o el del reconocimiento de voz, que no lleva
         // control de ganancia); mic: el del micrófono tal como el teléfono lo da
         val SOURCES = listOf("raw", "mic")
@@ -65,6 +68,7 @@ data class Settings(
             learnNoise = learnNoise,
             smoothing = ok(smoothing, 0.05, 5.0, good.smoothing),
             periods = ok(periods, 4.0, 64.0, good.periods),
+            response = if (response in RESPONSES) response else good.response,
             tolerance = ok(tolerance, 0.1, 50.0, good.tolerance),
             display = if (display in DISPLAYS) display else good.display,
             strobeMode = if (strobeMode in STROBE_MODES) strobeMode else good.strobeMode,

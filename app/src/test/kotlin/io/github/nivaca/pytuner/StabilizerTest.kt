@@ -160,4 +160,48 @@ class StabilizerTest {
         feedFloor(f, -40.0, false, t, 60.0)
         assertTrue(f.floor!! > -41.0)
     }
+
+    @Test
+    fun theAttackIsLeftOutAndTheNoteStays() {
+        // La respuesta estable: lo que suena en el ataque (la cuerda alta) no entra en la lectura, y la nota sigue.
+        val st = Stabilizer(attack = 0.5)
+        feed(st, rep(110.0, 20))
+        val sharp = 110.0 * 2.0.pow(10.0 / 1200)
+        st.push(0.5, sharp, onset = true)
+        val r = feed(st, rep(sharp, 15), start = 0.525)!!
+        assertTrue(abs(cents(r.frequency, 110.0)) < 0.01)
+    }
+
+    @Test
+    fun theAttackCountsFromTheFirstOnsetOfAPluck() {
+        // The onset of Tuner.kt stays on for about a third of a second: the attack starts at the first one.
+        val st = Stabilizer(attack = 0.5)
+        for (i in 0 until 14) st.push(i * 0.025, 0.0, onset = true)
+        assertNull(st.push(0.475, 110.0))
+        assertNotNull(st.push(0.5, 110.0))
+    }
+
+    @Test
+    fun afterTheAttackANewStringIsTakenAtOnceButOnlyOnce() {
+        val st = Stabilizer(attack = 0.5)
+        feed(st, rep(55.0, 20))
+        st.push(0.5, 73.42, onset = true)
+        var r = feed(st, rep(73.42, 19), start = 0.525)!!
+        assertEquals(55.0, r.frequency, 1e-6)  // (durante el ataque, la nota que sonaba)
+        r = feed(st, rep(73.42, 2), start = 1.0)!!
+        assertEquals(73.42, r.frequency, 1e-6)
+        // Tomada ya la cuerda nueva, un salto a la quinta (un armónico de otra cuerda que resuena) espera.
+        r = feed(st, rep(110.0, 3), start = 1.05)!!
+        assertEquals(73.42, r.frequency, 1e-6)
+    }
+
+    @Test
+    fun withAnAttackANoteFromSilenceWithoutAPluckWaits() {
+        val st = Stabilizer(attack = 0.5)
+        assertNull(feed(st, rep(98.0, 8)))
+        val r = feed(st, rep(98.0, 6), start = 0.2)!!
+        assertEquals(98.0, r.frequency, 1e-6)
+        // sin ataque que dejar fuera (la respuesta normal), enseguida
+        assertNotNull(Stabilizer().push(0.0, 98.0))
+    }
 }

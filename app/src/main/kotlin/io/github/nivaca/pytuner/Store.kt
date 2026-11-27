@@ -26,6 +26,7 @@ object Store {
         put("learn_noise", s.learnNoise)
         put("smoothing", s.smoothing)
         put("periods", s.periods)
+        put("response", s.response)
         put("tolerance", s.tolerance)
         put("display", s.display)
         put("strobe_mode", s.strobeMode)
@@ -78,7 +79,7 @@ object Store {
             string = string, names = str("names", d.names), accidentals = str("accidentals", d.accidentals),
             source = str("source", d.source), minLevel = num("min_level", d.minLevel),
             learnNoise = bool("learn_noise", d.learnNoise), smoothing = num("smoothing", d.smoothing),
-            periods = num("periods", d.periods), tolerance = num("tolerance", d.tolerance),
+            periods = num("periods", d.periods), response = str("response", d.response), tolerance = num("tolerance", d.tolerance),
             display = str("display", d.display), strobeMode = str("strobe_mode", d.strobeMode),
             showTrace = bool("show_trace", d.showTrace), needleScale = str("needle_scale", d.needleScale),
             showSpectrum = bool("show_spectrum", d.showSpectrum), offsets = offsets,

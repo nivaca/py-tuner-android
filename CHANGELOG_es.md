@@ -5,6 +5,15 @@ Los cambios de py-tuner para Android, la versión para Android de
 [GitHub](https://github.com/nivaca/py-tuner-android) y en
 [Codeberg](https://codeberg.org/nivaca/py-tuner-android).
 
+## Sin publicar
+
+- Una respuesta estable para el contrabajo, como en py-tuner
+  (Configuración > Respuesta): se deja fuera el primer medio segundo de
+  cada pulsación mientras la nota sigue en pantalla, la lectura promedia
+  al menos 1,5 s, la aguja se mueve más despacio y, con las cuerdas de un
+  instrumento, se sigue leyendo la cola débil. La respuesta normal no
+  cambia.
+
 ## 1.0 — 2026-11-27
 
 La primera versión: py-tuner 0.3.0 en Android.

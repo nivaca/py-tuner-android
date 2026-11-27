@@ -167,4 +167,65 @@ class TunerTest {
         // Sin aprender el ruido, el tono débil pasa (solo cuenta el nivel fijo, -60 dBFS).
         assertTrue(case(5.0, false).any { it.active })
     }
+
+    /** A low plucked string, after LEAD seconds of silence, that starts GLIDE cents sharp and settles on F1 as it
+     * fades (a pluck stretches the string: the louder, the sharper). */
+    private fun glidingPluck(f1: Double, glide: Double, seconds: Double = 3.0, lead: Double = 0.5): DoubleArray {
+        val n = (seconds * RATE).toInt()
+        val skip = (lead * RATE).toInt()
+        val x = DoubleArray(skip + n)
+        val rng = java.util.Random(0)
+        var phase = 0.0
+        val body = DoubleArray(n)
+        for (i in 0 until n) {
+            val t = i.toDouble() / RATE
+            val env = kotlin.math.exp(-t / 1.5)
+            phase += 2 * Math.PI * f1 * 2.0.pow(glide * env * env / 1200) / RATE
+            var v = 0.0
+            for (h in 1..8) v += env * kotlin.math.exp(-0.2 * h * t) * kotlin.math.sin(h * phase) / h
+            body[i] = v * kotlin.math.min(1.0, t / 0.002)
+        }
+        val peak = body.maxOf { kotlin.math.abs(it) }
+        for (i in 0 until n) x[skip + i] = 0.5 * body[i] / peak
+        for (i in x.indices) x[i] += rng.nextGaussian() * 1e-4
+        return x
+    }
+
+    @Test
+    fun steadyResponseConfiguresTheAnalysis() {
+        val t = Tuner(Settings(instrument = "double-bass", response = "steady"), RATE)
+        assertEquals(Tuner.STEADY_WINDOW, t.stabilizer.window, 0.0)
+        assertEquals(Tuner.STEADY_ATTACK, t.stabilizer.attack, 0.0)
+        assertEquals(Tuner.STEADY_CLARITY, t.detector.minClarity, 0.0)
+        t.configure(Settings(instrument = "double-bass", response = "steady", smoothing = 3.0))
+        assertEquals(3.0, t.stabilizer.window, 0.0)  // (un promedio más largo que el suyo se respeta)
+        t.configure(Settings(instrument = "double-bass"))
+        assertEquals(0.5, t.stabilizer.window, 0.0)
+        assertEquals(0.0, t.stabilizer.attack, 0.0)
+        assertEquals(0.75, t.detector.minClarity, 0.0)
+        // en el modo cromático, la claridad de siempre
+        assertEquals(0.75, Tuner(Settings(response = "steady"), RATE).detector.minClarity, 0.0)
+    }
+
+    @Test
+    fun steadyResponseHoldsASettlingDoubleBassString() {
+        val a1 = Notes.frequency(Notes.parse("A1"))
+        val x = glidingPluck(a1, glide = 10.0)
+        fun shown(response: String) = Tuner(Settings(instrument = "double-bass", response = response), RATE)
+            .analyzeAll(x).filter { it.active }
+        val normal = shown("normal").map { it.cents }
+        val steady = shown("steady")
+        val sc = steady.map { it.cents }
+        // nothing during the attack, then far less movement while the string settles
+        assertTrue(steady.first().time >= 0.5 + Tuner.STEADY_ATTACK)
+        assertTrue(sc.max() - sc.min() < 0.5 * (normal.max() - normal.min()))
+        assertTrue(kotlin.math.abs(sc.last()) < 1.0)
+    }
+
+    @Test
+    fun theNeedleLagsMoreWhenSteady() {
+        val normal = Display.follow(0.0, 20.0, 0.1)
+        val steady = Display.follow(0.0, 20.0, 0.1, "steady")
+        assertTrue(0 < steady && steady < normal && normal < 20)
+    }
 }

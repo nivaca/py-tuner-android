@@ -61,6 +61,10 @@
     <string name="min_level_help">Los sonidos más débiles se ignoran. Súbalo en un cuarto ruidoso.</string>
     <string name="learn_noise">Aprender el ruido del cuarto</string>
     <string name="learn_noise_help">Ignorar lo que no sobresale 10 dB del ruido de fondo, aprendido mientras no suena nada. Quítelo para leer las colas más débiles de una nota.</string>
+    <string name="response">Respuesta</string>
+    <string name="response_normal">Normal</string>
+    <string name="response_steady">Estable (contrabajo)</string>
+    <string name="response_help">Estable: para el contrabajo y otras cuerdas graves cuya altura se mueve mientras suenan. Se deja fuera el ataque de cada pulsación, la lectura promedia al menos 1,5 s, se sigue leyendo la cola débil de la nota (con las cuerdas de un instrumento) y la aguja se mueve más despacio.</string>
     <string name="smoothing">Suavizado (s)</string>
     <string name="smoothing_help">Cuántos segundos promedia la lectura: más es más estable, menos sigue más rápido.</string>
     <string name="periods">Cuadro de análisis (períodos)</string>

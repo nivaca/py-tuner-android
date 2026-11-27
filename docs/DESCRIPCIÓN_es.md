@@ -18,7 +18,7 @@ La decisión principal fue dejar Python. Con Chaquopy, como en py-words, el APK 
 
 ## Implementación
 
-Sin los textos de `LICENSES/` ni la documentación, el programa tiene 61 archivos propios (código, disposiciones, textos, archivos de compilación, los textos de las tiendas, pruebas y herramientas), con unas 7870 líneas: 3510 de Kotlin en la app, 1090 en sus pruebas y 2140 en las herramientas. Está escrito en Kotlin 2.2, sin código nativo, y se compila con Gradle 9.9 y el complemento de Android 9.5 (que trae Kotlin). Lleva solo la biblioteca estándar de Kotlin. Las herramientas de publicación están en Python.
+Sin los textos de `LICENSES/` ni la documentación, el programa tiene 61 archivos propios (código, disposiciones, textos, archivos de compilación, los textos de las tiendas, pruebas y herramientas), con unas 7970 líneas: 3580 de Kotlin en la app, 1120 en sus pruebas y 2140 en las herramientas. Está escrito en Kotlin 2.2, sin código nativo, y se compila con Gradle 9.9 y el complemento de Android 9.5 (que trae Kotlin). Lleva solo la biblioteca estándar de Kotlin. Las herramientas de publicación están en Python.
 
 ### Lo que numpy hacía
 
@@ -36,9 +36,13 @@ El sonido se pide sin procesar donde el teléfono lo tiene, y si no, el del reco
 
 El La de referencia tiene − y + (0,1 Hz, o 1 Hz si se mantienen) y un menú en su valor; la ayuda de cada opción va escrita debajo de ella, y las afinaciones propias, que en py-tuner se escriben en el archivo, tienen un editor de una línea por afinación.
 
+### La respuesta estable
+
+La misma de py-tuner, traducida, para el contrabajo, cuya cuerda empieza alta y baja al apagarse: `Stabilizer.kt` deja fuera el primer medio segundo de cada pulsación (desde su primer ataque) y una nota surgida del silencio sin ataque espera 0,3 s; `Tuner.kt` promedia al menos 1,5 s y, con cuerdas, pide claridad 0,6 en vez de 0,75; la aguja sigue a la lectura con 0,3 s de inercia. Se elige en la configuración y se guarda en el mismo JSON que py-tuner.
+
 ## Validación
 
-Hay 76 pruebas en Kotlin, que corren en la JVM, y 20 en Python. Las primeras son las de py-tuner, traducidas: la transformada contra su definición y su inversa; la selección contra el orden; los nombres de las notas y los instrumentos; el detector con las cuerdas al aire de los cuatro instrumentos (cada cuadro a menos de una décima de cent), con ruido, con la fundamental débil o ausente, con un segundo armónico fuerte, con tonos puros, a 44,1 y 96 kHz, con silencio, con ruido y fuera del margen; el afinador con cuerdas desafinadas en cents conocidos, otro La, una cuerda fija, Drop D, desviaciones, cejilla, transposición y un cuarto ruidoso; el estabilizador, el ruido del cuarto, el estroboscopio, la escala de la aguja, el espectro, los textos y el tono. Otras comprueban la configuración: los valores que no sirven, el JSON de ida y vuelta, un `settings.json` de py-tuner, el editor de afinaciones, los nombres en español y que las licencias de la app y de los documentos coincidan. Las de Python prueban `tools/zenodo.py`. `tools/test.sh` corre todas a la vez.
+Hay 83 pruebas en Kotlin, que corren en la JVM, y 20 en Python. Las primeras son las de py-tuner, traducidas: la transformada contra su definición y su inversa; la selección contra el orden; los nombres de las notas y los instrumentos; el detector con las cuerdas al aire de los cuatro instrumentos (cada cuadro a menos de una décima de cent), con ruido, con la fundamental débil o ausente, con un segundo armónico fuerte, con tonos puros, a 44,1 y 96 kHz, con silencio, con ruido y fuera del margen; el afinador con cuerdas desafinadas en cents conocidos, otro La, una cuerda fija, Drop D, desviaciones, cejilla, transposición y un cuarto ruidoso; el estabilizador (también con la respuesta estable, y una cuerda de contrabajo que se asienta, movida menos de la mitad que con la normal), el ruido del cuarto, el estroboscopio, la escala de la aguja, el espectro, los textos y el tono. Otras comprueban la configuración: los valores que no sirven, el JSON de ida y vuelta, un `settings.json` de py-tuner, el editor de afinaciones, los nombres en español y que las licencias de la app y de los documentos coincidan. Las de Python prueban `tools/zenodo.py`. `tools/test.sh` corre todas a la vez.
 
 Una sola prueba cambió: la media de veinte valores con ruido, que py-tuner pide a menos de una décima de cent, la pasaba allí por la semilla de numpy; aquí pide dos décimas, casi tres errores típicos.
 

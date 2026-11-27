@@ -61,6 +61,18 @@ class Tuner(settings: Settings, val rate: Int) {
         // ONSET_ENVELOPE_S (as Strobie, by Davorin Šego, finds its onsets: 1.5 over 0.3 s)
         const val ONSET_RATIO = 1.5
         const val ONSET_ENVELOPE_S = 0.3
+        // La respuesta estable, para el contrabajo: una cuerda grave pulsada empieza alta (tanto más cuanto más
+        // fuerte se pulsa) y baja unos cents mientras se asienta, y el arco la mueve un poco. Se deja fuera el
+        // ataque de cada pulsación (STEADY_ATTACK segundos desde la primera señal de ataque), se promedia al menos
+        // STEADY_WINDOW segundos, y se sigue leyendo la cola de la nota mientras las otras cuerdas resuenan con
+        // ella (que le quitan claridad). Esto último, solo con las cuerdas de un instrumento: en el modo
+        // cromático, que busca hasta bajo el La más grave, la claridad menor deja pasar el submúltiplo común de
+        // dos cuerdas que resuenan (Re2/3 y Sol2/4, cerca de 24,5 Hz).
+        const val STEADY_ATTACK = 0.5
+        const val STEADY_WINDOW = 1.5
+        const val STEADY_CLARITY = 0.6
+        // The clarity a frame needs in the normal response (the Detector's own)
+        const val NORMAL_CLARITY = 0.75
     }
 
     lateinit var settings: Settings
@@ -71,7 +83,8 @@ class Tuner(settings: Settings, val rate: Int) {
         private set
     lateinit var detector: Detector
         private set
-    private lateinit var stabilizer: Stabilizer
+    lateinit var stabilizer: Stabilizer
+        private set
     val noise = NoiseFloor()
     private var held: Pair<Int, Int?>? = null  // (nota, cuerda) con que se compara ahora
     private var envelope = 0.0
@@ -106,11 +119,15 @@ class Tuner(settings: Settings, val rate: Int) {
         }
         fmax = min(fmax, 0.4 * rate)
         val old = if (this::detector.isInitialized) detector else null
-        detector = Detector(rate = rate.toDouble(), fmin = fmin, fmax = fmax, periods = s.periods, minLevel = s.minLevel)
+        val steady = s.response == "steady"
+        val clarity = if (steady && stringMidis.isNotEmpty()) STEADY_CLARITY else NORMAL_CLARITY
+        detector = Detector(rate = rate.toDouble(), fmin = fmin, fmax = fmax, periods = s.periods, minLevel = s.minLevel,
+            minClarity = clarity)
         if (old == null || old.fmin != fmin || old.fmax != fmax || old.periods != s.periods) {
-            stabilizer = Stabilizer(window = s.smoothing)
+            stabilizer = Stabilizer()
         }
-        stabilizer.window = s.smoothing
+        stabilizer.window = if (steady) max(s.smoothing, STEADY_WINDOW) else s.smoothing
+        stabilizer.attack = if (steady) STEADY_ATTACK else 0.0
     }
 
     /** Cuántas muestras pide analyze(). */

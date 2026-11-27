@@ -64,6 +64,8 @@ What it does
   with its clearest peaks named.
 - The needle on a linear scale or a fine one, where the last few cents
   spread out.
+- A steady response for the double bass, whose pitch moves as it sounds:
+  the attack of each pluck left out, a longer average and a slower needle.
 - Sounds that don't stand 10 dB over the room's noise, learned while
   nothing plays, are ignored.
 - Offsets of a few cents for any note (menu > Note offsets), the names

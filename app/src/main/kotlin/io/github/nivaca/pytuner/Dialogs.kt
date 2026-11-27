@@ -139,6 +139,10 @@ object Dialogs {
         label(col, str(R.string.periods))
         val periods = number(col, plain(s.periods), signed = false, decimal = true)
         help(col, str(R.string.periods_help))
+        label(col, str(R.string.response))
+        val response = spinner(col, listOf(str(R.string.response_normal), str(R.string.response_steady)),
+            Settings.RESPONSES.indexOf(s.response))
+        help(col, str(R.string.response_help))
         label(col, str(R.string.transpose))
         val transpose = number(col, s.transpose.toString(), signed = true, decimal = false)
         help(col, str(R.string.transpose_help))
@@ -190,7 +194,8 @@ object Dialogs {
                     showTrace = trace.isChecked, showSpectrum = spectrum.isChecked, keepScreenOn = screen.isChecked,
                     tolerance = tolerance.double(s.tolerance), minLevel = minLevel.double(s.minLevel),
                     learnNoise = learn.isChecked, smoothing = smoothing.double(s.smoothing),
-                    periods = periods.double(s.periods), transpose = transpose.int(s.transpose),
+                    periods = periods.double(s.periods), response = Settings.RESPONSES[response.selectedItemPosition],
+                    transpose = transpose.int(s.transpose),
                     capo = capo.int(s.capo),
                 ))
                 languageBox?.let { box ->

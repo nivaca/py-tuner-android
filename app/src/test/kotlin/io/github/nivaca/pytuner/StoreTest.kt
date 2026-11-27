@@ -23,6 +23,7 @@ class StoreTest {
         assertTrue(s.offsets.isEmpty())
         assertNull(s.string)
         assertEquals(d.smoothing, s.smoothing, 0.0)
+        assertEquals("normal", Settings(response = "sluggish").validated().response)
     }
 
     @Test
@@ -38,6 +39,7 @@ class StoreTest {
             accidentals = "both", source = "mic", minLevel = -50.0, learnNoise = false, smoothing = 0.8,
             periods = 20.0, tolerance = 2.0, display = "strobe", strobeMode = "harmonics", showTrace = false,
             needleScale = "fine", showSpectrum = true, offsets = mapOf("E" to -1.5), transpose = 2, capo = 3,
+            response = "steady",
             keepScreenOn = false, customTunings = listOf(CustomTuning("bass", "Tenor", "A1 D2 G2 C3")))
         assertEquals(s, Store.fromJson(Store.toJson(s).toString()))
     }

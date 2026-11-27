@@ -62,6 +62,10 @@
     <string name="min_level_help">Sounds quieter than this are ignored. Raise it in a noisy room.</string>
     <string name="learn_noise">Learn the room\'s noise</string>
     <string name="learn_noise_help">Ignore what does not stand 10 dB over the background noise, learned while nothing plays. Turn it off to read the faintest tails of a note.</string>
+    <string name="response">Response</string>
+    <string name="response_normal">Normal</string>
+    <string name="response_steady">Steady (double bass)</string>
+    <string name="response_help">Steady: for the double bass and other low strings whose pitch moves as they sound. The attack of each pluck is left out, the reading averages at least 1.5 s, the quiet tail of the note is still read (with an instrument\'s strings), and the needle moves more slowly.</string>
     <string name="smoothing">Smoothing (s)</string>
     <string name="smoothing_help">How many seconds the reading averages: longer is steadier, shorter follows faster.</string>
     <string name="periods">Analysis frame (periods)</string>

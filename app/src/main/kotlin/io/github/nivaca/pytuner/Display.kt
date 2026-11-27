@@ -21,6 +21,18 @@ import kotlin.math.sqrt
 object Display {
     // The needle's scale, in cents either side.
     const val NEEDLE_RANGE = 50.0
+    // La inercia de la aguja (segundos, la constante de tiempo con que sigue a la lectura) en cada respuesta: en
+    // la estable, lo bastante lenta para que el temblor de un cent no la sacuda
+    val NEEDLE_LAG = mapOf("normal" to 0.06, "steady" to 0.3)
+
+    /** The needle's next position: SHOWN moved towards CENTS (clipped to the scale) over DT seconds, with the lag
+     * of RESPONSE. */
+    fun follow(shown: Double, cents: Double, dt: Double, response: String = "normal"): Double {
+        val target = cents.coerceIn(-NEEDLE_RANGE, NEEDLE_RANGE)
+        val lag = NEEDLE_LAG[response] ?: NEEDLE_LAG.getValue("normal")
+        val k = if (dt > 0) 1 - kotlin.math.exp(-dt / lag) else 1.0
+        return shown + (target - shown) * k
+    }
     // La rodilla de la escala fina (cents): a ±FINE_KNEE queda la mitad de cada lado de la escala
     const val FINE_KNEE = 5.0
 

@@ -7,7 +7,7 @@ Nicolas Vaughan made it in November 2026, as the Android version of
 py-tuner 0.3.0, his tuner for the desktop (Python, numpy and Qt), made the
 same month: the analysis of py-tuner was translated into Kotlin, and the
 window was written again for a phone; the current one is 1.0. Here I
-explain how it was made, in five stages.
+explain how it was made, in six stages.
 
 py-tuner for Android is free software, under the GNU General Public
 License, version 3 or later. It carries only the Kotlin standard library
@@ -143,10 +143,30 @@ repository is in `fdroid/`, with the texts and the icon of the store in
 `fastlane/`.
 
 
+6. A steady response for the double bass
+----------------------------------------
+
+My acoustic double bass never gave a quiet reading: the needle wandered
+some cents while the string sounded.  In py-tuner I found that the
+analysis was not at fault but the string itself, which starts sharp when it
+is plucked and goes down as it fades, and I added a steady response there
+(its own description tells how it was measured).  The same change came here,
+translated line by line: `Stabilizer.kt` leaves out the first half second
+of each pluck, counted from the first onset of the pluck, and keeps the
+note that was sounding meanwhile; the grace for a new string after a pluck
+ends once the pluck's own note is taken; and a note that rises from silence
+without a pluck waits 0.3 s.  `Tuner.kt` averages at least a second and a
+half and, with an instrument's strings, lowers the clarity a frame needs
+from 0.75 to 0.6, so the tail is still read while the other strings ring.
+The needle follows the reading with a lag of 0.3 s instead of 0.06.  It is
+a choice in the settings, normal or steady, and it is written in the same
+JSON as py-tuner's, so the two share it.
+
+
 Testing
 -------
 
-There are 76 tests in Kotlin, run on the JVM, and 20 in Python.
+There are 83 tests in Kotlin, run on the JVM, and 20 in Python.
 The first ones are those of py-tuner, translated: the transform against its
 definition and against its inverse; the selection against a sort; the note
 names, their reading and the instruments; the detector on the open strings of
@@ -157,7 +177,11 @@ choice; the tuner on strings detuned by known cents against the right note
 and string, with another reference A, a locked string, Drop D, offsets, a
 capo, a transposition and a noisy room; the stabilizer (a new note after a
 pluck and without one, an octave, the wait broken by a gap, the tail of a
-note read an octave down); the noise floor; the strobe, whose bands move
+note read an octave down, and in the steady response the attack left out
+from its first onset, a new string taken at once after it but a fifth from
+a ringing string not, and a note from silence that waits); a gliding double
+bass string, which the steady response holds to less than half the
+movement of the normal one; the noise floor; the strobe, whose bands move
 one, two and four stripes a second per cent and stand still on a stiff string
 with its inharmonicity; the needle's scales, the spectrum, the texts and the
 reference tone. Others check the settings: the values that do not serve, the
@@ -172,5 +196,5 @@ the right note within two tenths of a cent.
 
 Without the texts of `LICENSES/` and the documentation, py-tuner for Android
 has 61 files of its own (code, layouts, texts, build files, the store texts,
-tests and tools) with about 7,870 lines: 3,510 of Kotlin in the app, 1,090
+tests and tools) with about 7,970 lines: 3,580 of Kotlin in the app, 1,120
 in its tests and 2,140 in the tools.
