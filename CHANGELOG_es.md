@@ -5,7 +5,7 @@ Los cambios de py-tuner para Android, la versión para Android de
 [GitHub](https://github.com/nivaca/py-tuner-android) y en
 [Codeberg](https://codeberg.org/nivaca/py-tuner-android).
 
-## Sin publicar
+## 1.1 — 2026-11-27
 
 - Una respuesta estable para el contrabajo, como en py-tuner
   (Configuración > Respuesta): se deja fuera el primer medio segundo de

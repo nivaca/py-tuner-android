@@ -5,7 +5,7 @@ All notable changes to py-tuner for Android, the Android version of
 [GitHub](https://github.com/nivaca/py-tuner-android) and
 [Codeberg](https://codeberg.org/nivaca/py-tuner-android).
 
-## Unreleased
+## 1.1 — 2026-11-27
 
 - A steady response for the double bass, as in py-tuner (Settings >
   Response): the first half second of each pluck is left out while the
