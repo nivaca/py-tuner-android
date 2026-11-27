@@ -1,0 +1,25 @@
+# Changelog
+
+All notable changes to py-tuner for Android, the Android version of
+[py-tuner](https://github.com/nivaca/py-tuner). The source is on
+[GitHub](https://github.com/nivaca/py-tuner-android) and
+[Codeberg](https://codeberg.org/nivaca/py-tuner-android).
+
+## Unreleased
+
+The first version: py-tuner 0.3.0 on Android.
+
+- The analysis of py-tuner, written again in Kotlin: the coarse period by
+  McLeod's method, the choice of the octave by the harmonics, and the fine
+  frequency from every partial, with the string's inharmonicity; the steady
+  reading, the onsets, the note held past halfway and the noise floor
+  learned from the room.
+- Guitar, bass, double bass and violin with their tunings, a chromatic
+  mode, your own tunings, and a string locked with its button.
+- The needle (linear or fine), the real strobe (vernier or harmonics), the
+  history of the deviation and the spectrum with its peaks named.
+- The reference A from 380 to 480 Hz, note offsets, transposition, a capo
+  and a reference tone.
+- The sound taken unprocessed where the phone allows it.
+- The settings of py-tuner, copied to it and imported from it.
+- In English and Spanish.

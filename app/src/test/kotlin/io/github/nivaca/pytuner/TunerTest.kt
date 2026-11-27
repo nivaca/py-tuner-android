@@ -1,0 +1,170 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+/* El afinador completo: la nota o cuerda de referencia y los cents, como test_tuner.py. */
+package io.github.nivaca.pytuner
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import kotlin.math.pow
+
+class TunerTest {
+    private fun detuned(midi: Int, c: Double, a4: Double = 440.0) = Notes.frequency(midi, a4) * 2.0.pow(c / 1200)
+    private fun last(t: Tuner, x: DoubleArray) = t.analyzeAll(x).last()
+
+    @Test
+    fun stringsAndCents() {
+        for ((instrument, note, c) in listOf(
+            Triple("guitar", "E2", 3.0), Triple("guitar", "B3", -12.5), Triple("bass", "E1", -0.4),
+            Triple("bass", "G2", 7.0), Triple("double-bass", "A1", 1.5), Triple("violin", "G3", -2.25),
+            Triple("violin", "E5", 0.6))) {
+            val s = Settings(instrument = instrument, tuning = "")
+            val tuner = Tuner(s, RATE)
+            val midi = Notes.parse(note)
+            val r = last(tuner, string(detuned(midi, c), seconds = 1.5))
+            assertTrue(note, r.active)
+            assertEquals(note, midi, r.targetMidi)
+            assertEquals(note, s.instrumentPreset().tunings[0].midis.indexOf(midi), r.string)
+            assertEquals(note, c, r.cents, 0.05)
+            assertEquals(note, kotlin.math.abs(c) <= s.tolerance, r.inTune)
+        }
+    }
+
+    @Test
+    fun referenceA4() {
+        // El mismo sonido, medido contra La 440 y contra La 442.
+        val x = string(220.0, seconds = 1.2)
+        val r440 = last(Tuner(Settings(), RATE), x)
+        val r442 = last(Tuner(Settings(a4 = 442.0), RATE), x)
+        assertEquals(0.0, r440.cents, 0.05)
+        assertEquals(cents(220.0, 221.0), r442.cents, 0.05)
+        assertEquals(221.0, r442.targetFrequency, 1e-9)
+    }
+
+    @Test
+    fun chromaticFindsAnyNote() {
+        val r = last(Tuner(Settings(), RATE), string(detuned(Notes.parse("C#3"), -20.0), seconds = 1.2))
+        assertEquals(Notes.parse("C#3"), r.targetMidi)
+        assertNull(r.string)
+        assertEquals(-20.0, r.cents, 0.05)
+    }
+
+    @Test
+    fun lockedString() {
+        // Con la sexta cuerda fija, un La 110 se mide contra el Mi 82: +500 cents.
+        val r = last(Tuner(Settings(instrument = "guitar", string = 0), RATE), string(110.0, seconds = 1.2))
+        assertEquals(0, r.string)
+        assertEquals(500.0, r.cents, 0.1)
+    }
+
+    @Test
+    fun autoStringPicksTheNearest() {
+        // un Re 3 muy bajo (70 cents) sigue siendo la cuarta cuerda
+        val r = last(Tuner(Settings(instrument = "guitar"), RATE), string(detuned(Notes.parse("D3"), -70.0), seconds = 1.2))
+        assertEquals(2, r.string)
+    }
+
+    @Test
+    fun alternateTuning() {
+        val r = last(Tuner(Settings(instrument = "guitar", tuning = "Drop D"), RATE),
+            string(detuned(Notes.parse("D2"), 1.0), seconds = 1.5))
+        assertEquals(Notes.parse("D2"), r.targetMidi)
+        assertEquals(0, r.string)
+    }
+
+    @Test
+    fun silenceReading() {
+        val r = last(Tuner(Settings(), RATE), DoubleArray(RATE))
+        assertFalse(r.active)
+        assertEquals(Double.NEGATIVE_INFINITY, r.level, 0.0)
+    }
+
+    @Test
+    fun readingsCountTheirFramesAndSpan() {
+        val readings = Tuner(Settings(), RATE).analyzeAll(string(220.0, seconds = 1.0)).filter { it.active }
+        assertEquals(1, readings.first().count)
+        assertTrue(readings.last().count > 12)
+        assertEquals(0.0, readings.first().span, 0.0)
+        assertTrue(readings.last().span > 0.4 && readings.last().span <= 0.5 + 1e-9)
+    }
+
+    @Test
+    fun theSearchStaysNearTheStrings() {
+        // Con cuerdas, el margen va de una cuarta bajo la más grave a una quinta sobre la más aguda.
+        val t = Tuner(Settings(instrument = "guitar", tuning = "Standard"), RATE)
+        assertEquals(Notes.frequency(Notes.parse("B1")), t.detector.fmin, 1e-9)
+        assertEquals(Notes.frequency(Notes.parse("B4")), t.detector.fmax, 1e-9)
+        assertTrue(Tuner(Settings(), RATE).detector.fmin < 25)
+    }
+
+    @Test
+    fun theNoteHeldHoldsPastHalfway() {
+        // Una nota a 55 cents sobre La sigue siendo La si ya lo era; desde el silencio es La sostenido.
+        val a = Notes.frequency(Notes.parse("A3"))
+        val t = Tuner(Settings(), RATE)
+        assertEquals(Notes.parse("A3"), t.target(a).first)
+        assertEquals(Notes.parse("A3"), t.target(a * 2.0.pow(55.0 / 1200)).first)
+        assertEquals(Notes.parse("A#3"), t.target(a * 2.0.pow(65.0 / 1200)).first)
+        val fresh = Tuner(Settings(), RATE)
+        assertEquals(Notes.parse("A#3"), fresh.target(a * 2.0.pow(55.0 / 1200)).first)
+    }
+
+    @Test
+    fun theStringHeldHoldsPastHalfway() {
+        val t = Tuner(Settings(instrument = "guitar"), RATE)
+        val e2 = Notes.parse("E2").toDouble()
+        val a2 = Notes.parse("A2").toDouble()
+        assertEquals(0, t.target(Notes.frequency(e2)).second)
+        // halfway from E2 to A2 is 2.5 semitones up; 2.55 still holds E2, 2.7 goes to A2
+        assertEquals(0, t.target(Notes.frequency(e2 + 2.55)).second)
+        assertEquals(1, t.target(Notes.frequency(e2 + 2.7)).second)
+        assertEquals(1, t.target(Notes.frequency(a2 - 2.55)).second)
+    }
+
+    @Test
+    fun offsetsMoveTheTarget() {
+        val t = Tuner(Settings(instrument = "guitar", offsets = mapOf("B" to -2.0, "G" to 1.5)), RATE)
+        val b3 = Notes.parse("B3")
+        assertEquals(Notes.frequency(b3) * 2.0.pow(-2.0 / 1200), t.targetFrequency(b3), 1e-9)
+        val r = last(t, string(Notes.frequency(b3) * 2.0.pow(-2.0 / 1200), seconds = 1.2))
+        assertEquals(0.0, r.cents, 0.05)
+        assertTrue(r.inTune)
+    }
+
+    @Test
+    fun capoRaisesTheStrings() {
+        val t = Tuner(Settings(instrument = "guitar", capo = 2), RATE)
+        assertEquals(Notes.parse("F#2"), t.stringMidis[0])
+        val r = last(t, string(Notes.frequency(Notes.parse("B2")), seconds = 1.2))
+        assertEquals(Notes.parse("B2"), r.targetMidi)
+        assertEquals(1, r.string)
+    }
+
+    @Test
+    fun transposeChangesOnlyTheNames() {
+        val s = Settings(transpose = 2)
+        val r = last(Tuner(s, RATE), string(Notes.frequency(Notes.parse("Bb3")), seconds = 1.2))
+        assertEquals(Notes.parse("Bb3"), r.targetMidi)
+        assertEquals("C4", Display.noteFull(r.targetMidi!!, s))
+    }
+
+    @Test
+    fun quietTonesInANoisyRoom() {
+        // Un cuarto con ruido a -40 dBFS: un tono 5 dB sobre él no es nota; uno 25 dB sobre él, sí.
+        val rng = java.util.Random(0)
+        fun case(over: Double, learn: Boolean): List<Reading> {
+            val tone = string(220.0, seconds = 1.5, snrDb = null, decay = 0.0)
+            val rms = kotlin.math.sqrt(tone.sumOf { it * it } / tone.size)
+            val room = DoubleArray(2 * RATE) { 0.01 * rng.nextGaussian() }
+            val x = room + DoubleArray(tone.size) { tone[it] * 0.01 * 10.0.pow(over / 20) / rms + 0.01 * rng.nextGaussian() }
+            return Tuner(Settings(learnNoise = learn), RATE).analyzeAll(x)
+        }
+        val weak = case(5.0, true)
+        assertFalse(weak.any { it.active })
+        assertTrue(weak.last().gate > -45)
+        assertTrue(case(25.0, true).any { it.active })
+        // Sin aprender el ruido, el tono débil pasa (solo cuenta el nivel fijo, -60 dBFS).
+        assertTrue(case(5.0, false).any { it.active })
+    }
+}

@@ -1,0 +1,14 @@
+<p>py-tuner es un afinador preciso para guitarra, bajo, contrabajo y violín, con un modo cromático para todo lo demás. Es la versión para Android de py-tuner para el escritorio, con el mismo análisis: con una cuerda estable, un cuadro de análisis cae a unas centésimas de cent de la altura verdadera. La fundamental sale de todos los armónicos de la cuerda, con su inarmonicidad, así que funciona aunque el micrófono del teléfono apenas recoja la fundamental de una cuerda grave, y distingue la nota de su octava, de su duodécima y del ruido de la pulsación.</p>
+
+<ul>
+<li>Guitarra, bajo, contrabajo y violín con sus afinaciones de siempre y otras (Drop D, DADGAD, las abiertas, el bajo de cinco y de seis cuerdas, la afinación solista, scordature), un modo cromático y afinaciones propias.</li>
+<li>La cuerda más cercana, o una fijada con su botón.</li>
+<li>El La de referencia de 380 a 480 Hz, en décimas de hercio.</li>
+<li>Una aguja (lineal, o fina, con los últimos cents abiertos) y un estroboscopio de verdad, cuyas bandas siguen la fase de las parciales de la cuerda: el modo vernier (una parcial a tres velocidades) o el de armónicos (las parciales 1, 2 y 3).</li>
+<li>La historia de la desviación, y el espectro con sus picos más claros nombrados.</li>
+<li>El ruido del cuarto, aprendido e ignorado; desviaciones para cualquier nota; transposición; cejilla; un tono de referencia.</li>
+<li>Los nombres de las notas en inglés, latino (Do Re Mi) o alemán, con sostenidos, bemoles o ambos.</li>
+<li>El sonido sin procesar donde el teléfono lo permite.</li>
+<li>La misma configuración que py-tuner para el escritorio, copiada a él e importada de él.</li>
+<li>En inglés y en español. Solo pide el micrófono, y no usa internet.</li>
+</ul>

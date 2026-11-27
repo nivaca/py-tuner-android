@@ -1,0 +1,30 @@
+Categories:
+  - Multimedia
+  - Science & Education
+License: GPL-3.0-or-later
+AuthorName: Nicolas Vaughan
+AuthorEmail: nicolasvaughan@proton.me
+SourceCode: https://github.com/nivaca/py-tuner-android
+IssueTracker: https://github.com/nivaca/py-tuner-android/issues
+Changelog: https://github.com/nivaca/py-tuner-android/blob/HEAD/CHANGELOG.md
+
+AutoName: py-tuner
+
+RepoType: git
+Repo: https://github.com/nivaca/py-tuner-android.git
+Binaries: https://github.com/nivaca/py-tuner-android/releases/download/v%v/py-tuner-android-%v.apk
+
+Builds:
+  - versionName: '1.0'
+    versionCode: 1
+    commit: v1.0
+    subdir: app
+    gradle:
+      - yes
+
+AllowedAPKSigningKeys: b47f1f0ba9b3ce683542e176a417b2819d94270f39c71f2f2c5938e713144120
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: '1.0'
+CurrentVersionCode: 1

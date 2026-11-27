@@ -1,0 +1,14 @@
+<p>py-tuner is an accurate tuner for guitar, bass, double bass and violin, with a chromatic mode for anything else. It is the Android version of py-tuner for the desktop, with the same analysis: on a steady string, one analysis frame is within a few hundredths of a cent of the true pitch. The fundamental is found from all the harmonics of the string, with their inharmonicity, so it works even when the phone's microphone hardly picks up the fundamental of a low string, and it tells the right note from its octave, its twelfth and the noise of a pluck.</p>
+
+<ul>
+<li>Guitar, bass, double bass and violin with their usual tunings and others (Drop D, DADGAD, open tunings, five- and six-string bass, solo tuning, scordature), a chromatic mode, and your own tunings.</li>
+<li>The nearest string, or one locked with its button.</li>
+<li>The reference A from 380 to 480 Hz, in tenths of a hertz.</li>
+<li>A needle (linear, or fine, with the last cents spread out) and a real strobe, whose bands follow the phase of the string's partials: vernier mode (one partial at three speeds) or harmonics mode (partials 1, 2 and 3).</li>
+<li>The history of the deviation, and the spectrum with its clearest peaks named.</li>
+<li>The room's noise learned and ignored; offsets for any note; transposition; a capo; a reference tone.</li>
+<li>Note names in English, Latin (Do Re Mi) or German, with sharps, flats or both.</li>
+<li>The sound taken unprocessed where the phone allows it.</li>
+<li>The same settings as py-tuner for the desktop, copied there and imported from there.</li>
+<li>In English and Spanish. It only asks for the microphone, and does not use the internet.</li>
+</ul>

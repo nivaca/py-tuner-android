@@ -1,0 +1,18 @@
+<!-- El icono de py-tuner (icons/py-tuner.svg) sin su cuadro de fondo: el arco con su escala, la zona afinada en
+     verde y la aguja; reducido para que quepa en la zona segura del icono adaptable. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp"
+    android:viewportWidth="256" android:viewportHeight="256">
+    <group android:scaleX="0.62" android:scaleY="0.62" android:pivotX="128" android:pivotY="128"
+        android:translateY="-20">
+        <path android:strokeColor="#4fb3d9" android:strokeWidth="8" android:strokeLineCap="round"
+            android:pathData="M41.4,146 A100,100 0 0 1 214.6,146" />
+        <path android:strokeColor="#4fb3d9" android:strokeWidth="7" android:strokeLineCap="round"
+            android:pathData="M65.6,139.8L47,123.1M93.8,119.3L83.7,96.4M162.2,119.3L172.3,96.4M190.4,139.8L209,123.1" />
+        <path android:strokeColor="#4fb3d9" android:strokeWidth="5" android:strokeLineCap="round"
+            android:pathData="M74.5,122.4L69.2,115.1M109.1,107L107.2,98.2M146.9,107L148.8,98.2M181.5,122.4L186.8,115.1" />
+        <path android:strokeColor="#3ccf7a" android:strokeWidth="22" android:strokeLineCap="round"
+            android:pathData="M117.5,96.5 A100,100 0 0 1 138.5,96.5" />
+        <path android:fillColor="#f5b335" android:pathData="M121,196L125.5,86L130.5,86L135,196Z" />
+        <path android:fillColor="#f5b335" android:pathData="M112,196a16,16 0 1,0 32,0a16,16 0 1,0 -32,0z" />
+    </group>
+</vector>

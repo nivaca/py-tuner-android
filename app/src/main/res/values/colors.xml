@@ -1,0 +1,4 @@
+<resources>
+    <!-- el fondo del icono, el de py-tuner -->
+    <color name="launcher_background">#1f3044</color>
+</resources>
