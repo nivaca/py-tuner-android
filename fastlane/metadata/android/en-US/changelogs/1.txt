@@ -1,0 +1,3 @@
+The first version: py-tuner 0.3.0 on Android.
+• The analysis of py-tuner, written again in Kotlin: the coarse period by McLeod's method, the choice of the octave by the harmonics, and the fine frequency from every partial, with the string's inharmonicity; the steady reading, the onsets, the note held past halfway and the noise floor learned from the room.
+• Guitar, bass, double bass and violin with their tunings, a chromatic mode, your own tunings, and a string locked with its button.

@@ -5,7 +5,7 @@ All notable changes to py-tuner for Android, the Android version of
 [GitHub](https://github.com/nivaca/py-tuner-android) and
 [Codeberg](https://codeberg.org/nivaca/py-tuner-android).
 
-## Unreleased
+## 1.0 — 2026-11-27
 
 The first version: py-tuner 0.3.0 on Android.
 

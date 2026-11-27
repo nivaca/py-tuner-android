@@ -1,0 +1,2 @@
+La primera versión: py-tuner 0.3.0 en Android.
+• El análisis de py-tuner, escrito de nuevo en Kotlin: el período grueso por el método de McLeod, la elección de la octava por los armónicos y la frecuencia fina a partir de todas las parciales, con la inarmonicidad de la cuerda; la lectura estable, los ataques, la nota que se sostiene pasada la mitad y el piso de ruido aprendido del cuarto.
