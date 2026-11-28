@@ -5,6 +5,20 @@ Los cambios de py-tuner para Android, la versión para Android de
 [GitHub](https://github.com/nivaca/py-tuner-android) y en
 [Codeberg](https://codeberg.org/nivaca/py-tuner-android).
 
+## Sin publicar
+
+- Las notas graves por el micrófono de un teléfono, como el Mi grave de
+  un bajo, se leen en seguida tras pulsar y ya no se pierden mientras se
+  apagan. El micrófono deja débil la fundamental de una cuerda grave, y
+  las parciales altas de la cuerda, que suben, hacían parecer el sonido
+  menos periódico de lo que es: ahora la claridad se juzga otra vez sobre
+  las parciales bajas de la altura hallada. El nivel que compara la
+  puerta de ruido se mide solo en la banda de las notas, donde el ruido
+  del cuarto es menor, y el piso de ruido aprendido ya no aprende la cola
+  de una nota que se apaga.
+- El medidor de nivel muestra ese nivel en la banda de las notas, que en
+  un cuarto ruidoso queda algunos decibelios bajo el de antes.
+
 ## 1.1 — 2026-11-27
 
 - Una respuesta estable para el contrabajo, como en py-tuner

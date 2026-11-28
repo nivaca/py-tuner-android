@@ -7,7 +7,7 @@ Nicolas Vaughan made it in November 2026, as the Android version of
 py-tuner 0.3.0, his tuner for the desktop (Python, numpy and Qt), made the
 same month: the analysis of py-tuner was translated into Kotlin, and the
 window was written again for a phone; the current one is 1.1. Here I
-explain how it was made, in six stages.
+explain how it was made, in seven stages.
 
 py-tuner for Android is free software, under the GNU General Public
 License, version 3 or later. It carries only the Kotlin standard library
@@ -163,10 +163,58 @@ a choice in the settings, normal or steady, and it is written in the same
 JSON as py-tuner's, so the two share it.
 
 
+7. Low notes through a phone's microphone
+-----------------------------------------
+
+With the app on the phone, the low E of my bass guitar was read badly:
+late after the pluck, and lost again while the string still sounded,
+where other tuners on the same phone kept it.  The phone was connected to
+nothing, so I made the problem again on the computer: a plucked E1, a
+little sharp at first, with stiff upper partials that die first, through
+the high-pass that a phone's microphone puts under 150 or 200 Hz, and
+with white noise 20 dB under the note.  The tuner never chose a wrong
+octave on it, but it showed the note only half of the time, and the
+first reading came after 0.4 to 0.95 s.
+
+Two stages threw the frames away.  The first was the clarity of the
+coarse period.  The microphone leaves the fundamental of a low string
+20 or 30 dB down, so the upper partials rule the frame; a stiff string
+puts them sharp, which breaks the repetition of the waveform, and they
+are the first to sink into the noise.  The clarity was 0.46 to 0.79 in
+the attack, under the 0.75 a frame needs, although the period it found
+was right.  Low-passed at a few hundred hertz, the same frames gave 0.94
+to 0.99.  Now `Detector.analyze` looks a second time at the clarity, on
+the frame low-passed at eight times the pitch found (and never under
+200 Hz), and keeps the clearer of the two.  The low-pass is a new
+`Pitch.lowpass`, applied as the high-pass already was, by its magnitude
+in the frequency domain, so without any phase shift.
+
+The second stage was the level gate.  The level of a frame was its RMS
+over the whole band, and it had to stand 10 dB over the noise floor
+learned from the room; but a low note keeps its sound in a few narrow
+partials, and in the whole band its level falls into the noise long
+before they do.  Worse, once the note was no longer detected, the floor
+followed the fading tail as if it were the room, and the gate rose over
+it.  Now the level is measured only in the band of the notes, up to
+twice the highest note of the range (and never under 500 Hz), both for
+the note and for the floor, and `NoiseFloor` does not learn while the
+level keeps reaching new lows after a note: that is its tail.
+
+Before choosing these changes I read how other free tuners treat low
+notes: Strobie, Tuner by Michael Moessner, Lingot, aubio, Tartini and
+Tuneo.  None of them needs the fundamental, and none asks for clarity
+over the whole band: Strobie low-passes what it detects at 5 kHz, and
+Lingot analyses only up to about three times its highest note.  On the
+same synthetic recordings, the first reading now comes after 0.07 to
+0.10 s, the note is shown 95 to 100 % of the time with the bass's strings
+and 90 to 100 % in the chromatic mode, and the room alone still gives no
+pitch.  The same change went then into py-tuner 0.5.0.
+
+
 Testing
 -------
 
-There are 83 tests in Kotlin, run on the JVM, and 20 in Python.
+There are 87 tests in Kotlin, run on the JVM, and 20 in Python.
 The first ones are those of py-tuner, translated: the transform against its
 definition and against its inverse; the selection against a sort; the note
 names, their reading and the instruments; the detector on the open strings of
@@ -181,7 +229,10 @@ note read an octave down, and in the steady response the attack left out
 from its first onset, a new string taken at once after it but a fifth from
 a ringing string not, and a note from silence that waits); a gliding double
 bass string, which the steady response holds to less than half the
-movement of the normal one; the noise floor; the strobe, whose bands move
+movement of the normal one; a bass's low E through a phone's microphone,
+read within 0.2 s of the pluck and shown most of the time while it fades,
+and the room alone without a pitch; the low-pass; the noise floor, which
+does not learn a fading tail; the strobe, whose bands move
 one, two and four stripes a second per cent and stand still on a stiff string
 with its inharmonicity; the needle's scales, the spectrum, the texts and the
 reference tone. Others check the settings: the values that do not serve, the
@@ -196,5 +247,5 @@ the right note within two tenths of a cent.
 
 Without the texts of `LICENSES/` and the documentation, py-tuner for Android
 has 61 files of its own (code, layouts, texts, build files, the store texts,
-tests and tools) with about 7,970 lines: 3,580 of Kotlin in the app, 1,120
+tests and tools) with about 8,140 lines: 3,660 of Kotlin in the app, 1,220
 in its tests and 2,140 in the tools.

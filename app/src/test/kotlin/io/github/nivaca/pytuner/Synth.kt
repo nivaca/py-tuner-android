@@ -57,3 +57,36 @@ fun sine(f: Double, seconds: Double = 1.0, amplitude: Double = 0.5, phase: Doubl
 fun cents(f: Double, ref: Double) = 1200 * ln(f / ref) / ln(2.0)
 
 fun DoubleArray.tail(n: Int) = copyOfRange(max(0, size - n), size)
+
+/** A plucked bass E1 heard through a phone's microphone: LEAD seconds of the room's white noise, then the string
+ * for SECONDS, through a high-pass at CORNER Hz of ORDER (the microphone), with the noise SNR_DB below the first
+ * second of the note. The string starts DRIFT cents sharp and settles; its upper partials, which a stiff string
+ * (B) puts sharp, die first. Its first partial is F1. */
+fun phoneBass(f1: Double = 41.2034, corner: Double = 200.0, order: Int = 4, snrDb: Double = 20.0,
+              b: Double = 3e-4, drift: Double = 8.0, lead: Double = 1.0, seconds: Double = 4.0,
+              seed: Long = 1): DoubleArray {
+    val rng = Random(seed)
+    val rate = RATE.toDouble()
+    val pre = (lead * RATE).toInt()
+    val n = pre + (seconds * RATE).toInt()
+    val x = DoubleArray(n)
+    val f0 = f1 / sqrt(1 + b)
+    for (h in 1..40) {
+        val fn = h * f0 * sqrt(1 + b * h * h)
+        if (fn > 0.45 * rate) break
+        val a = 1.0 / h.toDouble().pow(0.7)
+        val tau = 3.0 / (1 + 0.25 * h)
+        var phase = rng.nextDouble() * 2 * PI
+        for (i in pre until n) {
+            val t = (i - pre) / rate
+            phase += 2 * PI * fn * 2.0.pow(drift * exp(-t / 0.4) / 1200) / rate
+            x[i] += a * exp(-t / tau) * min(1.0, t * 300) * sin(phase)
+        }
+    }
+    val y = Pitch.highpass(x, rate, corner, order)
+    var p = 0.0
+    for (i in pre until min(n, pre + RATE)) p += y[i] * y[i]
+    val g = 0.03 / sqrt(p / min(RATE, n - pre))  // unos -30 dBFS en el primer segundo
+    val sd = 0.03 / 10.0.pow(snrDb / 20)
+    return DoubleArray(n) { y[it] * g + rng.nextGaussian() * sd }
+}

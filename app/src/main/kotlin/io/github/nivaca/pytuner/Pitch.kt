@@ -36,7 +36,8 @@ import kotlin.math.sqrt
 /** What one analysis frame says.
  *
  * frequency: the first partial in Hz (0.0 when no pitch was found). clarity: the height of the chosen NSDF peak,
- * 0..1 (1 = perfectly periodic). level: the RMS level of the frame in dBFS. inharmonicity: the fitted B
+ * 0..1 (1 = perfectly periodic). level: the RMS level of the frame in dBFS, in the band of the notes
+ * (Detector.bandLevel). inharmonicity: the fitted B
  * coefficient (0.0 when it could not be fitted). harmonics: how many partials took part in the fit. */
 data class Estimate(
     val frequency: Double,
@@ -390,6 +391,26 @@ object Pitch {
         return Fft.irfft(spec, size).copyOf(n)
     }
 
+    /** X without what lies over CORNER Hz: a Butterworth low-pass of ORDER, applied as highpass() is (by its
+     * magnitude in the frequency domain, with zeros behind, without phase shift). */
+    fun lowpass(x: DoubleArray, rate: Double, corner: Double, order: Int = 4): DoubleArray {
+        val n = x.size
+        val size = Fft.pow2(n + ceil(4 * rate / corner).toInt())
+        val spec = Fft.rfft(x, size)
+        for (k in 0 until spec.size) {
+            val g = 1 / sqrt(1 + (k * rate / size / corner).pow(2 * order))
+            spec.re[k] *= g; spec.im[k] *= g
+        }
+        return Fft.irfft(spec, size).copyOf(n)
+    }
+
+    // The low-pass of the second look at the clarity: this many times the pitch found, and never under this (Hz)
+    const val COARSE_HARMONICS = 8.0
+    const val COARSE_LOWPASS_MIN = 200.0
+    // El nivel se mide hasta tantas veces la nota más aguda del margen, y nunca por debajo de tantos Hz
+    const val LEVEL_BAND = 2.0
+    const val LEVEL_BAND_MIN = 500.0
+
     private class Gain(val size: Int, val rate: Double, val corner: Double, val order: Int, val gain: DoubleArray)
     @Volatile private var lastGain: Gain? = null
 
@@ -593,6 +614,20 @@ class Detector(
     /** Las muestras que usa el paso fino para una altura de FREQUENCY. */
     fun fineSize(frequency: Double): Int = max(Pitch.MIN_FINE.toDouble(), ceil(periods * rate / frequency)).toInt()
 
+    /** The top of the band whose level is measured (Hz): a few times the highest note, so that the room's noise
+     * counts only where the notes are. */
+    val bandTop: Double get() = min(0.45 * rate, max(Pitch.LEVEL_BAND * fmax, Pitch.LEVEL_BAND_MIN))
+
+    /** The level (dBFS) of the last COUNT samples of the high-passed X, in the band of the notes (up to bandTop).
+     *
+     * A low note through a phone's microphone has its sound in a few narrow partials: in the whole band its
+     * level falls into the room's noise long before its partials do. Measured in the band, the note and the
+     * learned noise floor are compared where the note is. */
+    fun bandLevel(x: DoubleArray, count: Int): Double {
+        val tail = x.copyOfRange(x.size - count, x.size)
+        return Pitch.levelDb(Pitch.lowpass(tail, rate, bandTop))
+    }
+
     /** Samples a caller should keep: enough for both stages at the lowest note. */
     val history: Int get() = max(coarseSize, fineSize(fmin))
 
@@ -600,16 +635,32 @@ class Detector(
     fun analyze(samples: DoubleArray, prefer: Double? = null): Estimate {
         if (samples.isEmpty()) return Estimate(0.0, 0.0, Double.NEGATIVE_INFINITY)
         val lastN = min(samples.size, Pitch.MIN_FINE * 2)
-        val level = Pitch.levelDb(samples, samples.size - lastN, lastN)
-        if (level < minLevel || samples.size < 4 * rate / fmax) return Estimate(0.0, 0.0, level)
+        if (samples.size < 4 * rate / fmax) {
+            return Estimate(0.0, 0.0, Pitch.levelDb(samples, samples.size - lastN, lastN))
+        }
         // sin lo que queda bajo el margen (a 0,7 de la nota más grave): la continua y el retumbo
         val m0 = Pitch.mean(samples)
         val x = Pitch.highpass(DoubleArray(samples.size) { samples[it] - m0 }, rate, 0.7 * fmin)
+        val level = bandLevel(x, lastN)
+        if (level < minLevel) return Estimate(0.0, 0.0, level)
         val cn = min(x.size, coarseSize)
         val coarse = x.copyOfRange(x.size - cn, x.size)
         val cm = Pitch.mean(coarse)
         for (i in coarse.indices) coarse[i] -= cm
-        val (period, clarity, found) = Pitch.coarse(coarse, rate, fmin, fmax)
+        var (period, clarity, found) = Pitch.coarse(coarse, rate, fmin, fmax)
+        if (period > 0) {
+            // La claridad, otra vez, sobre los parciales bajos de la altura hallada. Por un micrófono de teléfono la
+            // fundamental de una cuerda grave llega débil y mandan los parciales altos, que suben por la
+            // inarmonicidad y se hunden antes en el ruido: el cuadro deja de parecer periódico aunque la nota esté
+            // clara. Como Strobie (Davorin Šego), que detecta bajo un pasabajos.
+            val corner = max(Pitch.COARSE_LOWPASS_MIN, Pitch.COARSE_HARMONICS * rate / period)
+            if (corner < 0.4 * rate) {
+                val again = Pitch.coarse(Pitch.lowpass(coarse, rate, corner), rate, fmin, fmax)
+                if (again.first > 0 && again.second > clarity) {
+                    period = again.first; clarity = again.second; found = again.third
+                }
+            }
+        }
         if (period <= 0 || clarity < minClarity) return Estimate(0.0, clarity, level)
         // La periodicidad a una fracción del período, del mismo NSDF del paso grueso (el que ya se calculó, si
         // llega tan lejos: sus valores no dependen de hasta dónde se calcula)

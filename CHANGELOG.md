@@ -5,6 +5,19 @@ All notable changes to py-tuner for Android, the Android version of
 [GitHub](https://github.com/nivaca/py-tuner-android) and
 [Codeberg](https://codeberg.org/nivaca/py-tuner-android).
 
+## Unreleased
+
+- Low notes through a phone's microphone, such as the low E of a bass,
+  are read at once after the pluck and are no longer lost while they fade.
+  The microphone leaves the fundamental of a low string weak, and the
+  string's sharp upper partials made the sound look less periodic than it
+  is: the clarity is now judged again on the lower partials of the pitch
+  found. The level that the noise gate compares is measured only in the
+  band of the notes, where the room's noise is lower, and the learned
+  noise floor no longer learns the fading tail of a note.
+- The level meter shows that level in the band of the notes, which in a
+  noisy room is some decibels under the former one.
+
 ## 1.1 — 2026-11-27
 
 - A steady response for the double bass, as in py-tuner (Settings >

@@ -151,18 +151,22 @@ class TunerTest {
 
     @Test
     fun quietTonesInANoisyRoom() {
-        // Un cuarto con ruido a -40 dBFS: un tono 5 dB sobre él no es nota; uno 25 dB sobre él, sí.
+        // Un cuarto con ruido a -40 dBFS: un tono 5 dB sobre el ruido de la banda de las notas (la que mide el
+        // nivel) no es nota; uno 25 dB sobre él, sí.
         val rng = java.util.Random(0)
+        val band = kotlin.math.sqrt(Tuner(Settings(), RATE).detector.bandTop / (RATE / 2.0))
         fun case(over: Double, learn: Boolean): List<Reading> {
             val tone = string(220.0, seconds = 1.5, snrDb = null, decay = 0.0)
             val rms = kotlin.math.sqrt(tone.sumOf { it * it } / tone.size)
             val room = DoubleArray(2 * RATE) { 0.01 * rng.nextGaussian() }
-            val x = room + DoubleArray(tone.size) { tone[it] * 0.01 * 10.0.pow(over / 20) / rms + 0.01 * rng.nextGaussian() }
+            val x = room + DoubleArray(tone.size) {
+                tone[it] * 0.01 * band * 10.0.pow(over / 20) / rms + 0.01 * rng.nextGaussian()
+            }
             return Tuner(Settings(learnNoise = learn), RATE).analyzeAll(x)
         }
         val weak = case(5.0, true)
         assertFalse(weak.any { it.active })
-        assertTrue(weak.last().gate > -45)
+        assertTrue(weak.last().gate > -55)
         assertTrue(case(25.0, true).any { it.active })
         // Sin aprender el ruido, el tono débil pasa (solo cuenta el nivel fijo, -60 dBFS).
         assertTrue(case(5.0, false).any { it.active })
@@ -227,5 +231,41 @@ class TunerTest {
         val normal = Display.follow(0.0, 20.0, 0.1)
         val steady = Display.follow(0.0, 20.0, 0.1, "steady")
         assertTrue(0 < steady && steady < normal && normal < 20)
+    }
+
+    /** How a phone hears a bass's low E: when the first reading comes after the pluck (seconds, null: never), and
+     * the share of the following three seconds the note is shown, and is E1. */
+    private fun phoneE1(settings: Settings, x: DoubleArray): Triple<Double?, Double, Double> {
+        val rs = Tuner(settings, RATE).analyzeAll(x).filter { it.time >= 1.0 }
+        val first = rs.firstOrNull { it.active }?.let { it.time - 1.0 }
+        val later = rs.filter { it.time - 1.0 in 0.5..3.5 }
+        val e1 = Notes.parse("E1")
+        return Triple(first, later.count { it.active }.toDouble() / later.size,
+            later.count { it.active && it.targetMidi == e1 }.toDouble() / later.size)
+    }
+
+    @Test
+    fun lowEThroughAPhoneMicrophone() {
+        // La fundamental cortada por el micrófono (pasaaltos de cuarto orden a 200 Hz), el ruido a 20 dB: la nota
+        // se lee en seguida y no se pierde mientras se apaga (antes: a los 0,6 s, y solo la mitad del tiempo).
+        val x = phoneBass()
+        for (s in listOf(Settings(instrument = "bass"), Settings())) {
+            val (first, shown, right) = phoneE1(s, x)
+            assertTrue("${s.instrument} first $first", first != null && first < 0.2)
+            assertTrue("${s.instrument} shown $shown", shown > 0.85)
+            assertEquals(s.instrument, shown, right, 1e-9)
+        }
+        val r = Tuner(Settings(instrument = "bass"), RATE).analyzeAll(x).last { it.active && it.time > 2.5 }
+        assertEquals(0.0, r.cents, 0.5)
+    }
+
+    @Test
+    fun lowEStillNotReadInTheRoomAlone() {
+        // El mismo cuarto, sin nota: ni el pasabajos de la claridad ni la puerta en banda hacen notas del ruido.
+        val room = phoneBass().copyOfRange(0, RATE)
+        for (s in listOf(Settings(instrument = "bass", learnNoise = false, minLevel = -90.0),
+                         Settings(learnNoise = false, minLevel = -90.0))) {
+            assertFalse(Tuner(s, RATE).analyzeAll(room).any { it.raw > 0 })
+        }
     }
 }

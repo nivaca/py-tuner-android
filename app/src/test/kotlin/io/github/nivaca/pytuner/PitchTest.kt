@@ -230,4 +230,16 @@ class PitchTest {
         assertTrue(prom[(300 / df).toInt()] > 30)
         assertTrue(Pitch.median(prom) < 6)
     }
+
+    @Test
+    fun lowpassKeepsWhatIsUnderTheCorner() {
+        // Un seno a 100 Hz pasa entero, uno a 1600 Hz (dos octavas sobre los 400 Hz del corte, cuarto orden)
+        // queda 48 dB abajo; y sin desfase.
+        val low = sine(100.0)
+        val y = Pitch.lowpass(low, RATE.toDouble(), 400.0)
+        val mid = RATE / 4 until 3 * RATE / 4
+        assertEquals(0.0, mid.maxOf { abs(y[it] - low[it]) }, 1e-3)
+        val high = Pitch.lowpass(sine(1600.0), RATE.toDouble(), 400.0)
+        assertTrue(Pitch.levelDb(high, RATE / 4, RATE / 2) < Pitch.levelDb(sine(1600.0)) - 46)
+    }
 }
