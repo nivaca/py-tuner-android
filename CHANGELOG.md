@@ -5,7 +5,7 @@ All notable changes to py-tuner for Android, the Android version of
 [GitHub](https://github.com/nivaca/py-tuner-android) and
 [Codeberg](https://codeberg.org/nivaca/py-tuner-android).
 
-## Unreleased
+## 1.2 — 2026-11-28
 
 - Low notes through a phone's microphone, such as the low E of a bass,
   are read at once after the pluck and are no longer lost while they fade.

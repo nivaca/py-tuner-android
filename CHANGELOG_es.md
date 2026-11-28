@@ -5,7 +5,7 @@ Los cambios de py-tuner para Android, la versión para Android de
 [GitHub](https://github.com/nivaca/py-tuner-android) y en
 [Codeberg](https://codeberg.org/nivaca/py-tuner-android).
 
-## Sin publicar
+## 1.2 — 2026-11-28
 
 - Las notas graves por el micrófono de un teléfono, como el Mi grave de
   un bajo, se leen en seguida tras pulsar y ya no se pierden mientras se
