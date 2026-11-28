@@ -14,8 +14,7 @@ Los cambios de py-tuner para Android, la versión para Android de
   menos periódico de lo que es: ahora la claridad se juzga otra vez sobre
   las parciales bajas de la altura hallada. El nivel que compara la
   puerta de ruido se mide solo en la banda de las notas, donde el ruido
-  del cuarto es menor, y el piso de ruido aprendido ya no aprende la cola
-  de una nota que se apaga.
+  del cuarto es menor.
 - El medidor de nivel muestra ese nivel en la banda de las notas, que en
   un cuarto ruidoso queda algunos decibelios bajo el de antes.
 

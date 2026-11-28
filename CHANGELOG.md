@@ -13,8 +13,7 @@ All notable changes to py-tuner for Android, the Android version of
   string's sharp upper partials made the sound look less periodic than it
   is: the clarity is now judged again on the lower partials of the pitch
   found. The level that the noise gate compares is measured only in the
-  band of the notes, where the room's noise is lower, and the learned
-  noise floor no longer learns the fading tail of a note.
+  band of the notes, where the room's noise is lower.
 - The level meter shows that level in the band of the notes, which in a
   noisy room is some decibels under the former one.
 

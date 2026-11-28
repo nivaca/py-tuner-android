@@ -395,9 +395,11 @@ object Pitch {
      * magnitude in the frequency domain, with zeros behind, without phase shift). */
     fun lowpass(x: DoubleArray, rate: Double, corner: Double, order: Int = 4): DoubleArray {
         val n = x.size
+        // ceros detrás, tantos como dura la respuesta del filtro (unos 4/CORNER segundos), para que no dé la vuelta
         val size = Fft.pow2(n + ceil(4 * rate / corner).toInt())
         val spec = Fft.rfft(x, size)
         for (k in 0 until spec.size) {
+            // The gain is real, so no bin moves its phase.
             val g = 1 / sqrt(1 + (k * rate / size / corner).pow(2 * order))
             spec.re[k] *= g; spec.im[k] *= g
         }
@@ -405,7 +407,7 @@ object Pitch {
     }
 
     // The low-pass of the second look at the clarity: this many times the pitch found, and never under this (Hz)
-    const val COARSE_HARMONICS = 8.0
+    const val COARSE_HARMONICS = 12.0
     const val COARSE_LOWPASS_MIN = 200.0
     // El nivel se mide hasta tantas veces la nota más aguda del margen, y nunca por debajo de tantos Hz
     const val LEVEL_BAND = 2.0
@@ -616,6 +618,7 @@ class Detector(
 
     /** The top of the band whose level is measured (Hz): a few times the highest note, so that the room's noise
      * counts only where the notes are. */
+    // (bajo el Nyquist, siempre: a 44,1 kHz el modo cromático llega a unos 3,5 kHz)
     val bandTop: Double get() = min(0.45 * rate, max(Pitch.LEVEL_BAND * fmax, Pitch.LEVEL_BAND_MIN))
 
     /** The level (dBFS) of the last COUNT samples of the high-passed X, in the band of the notes (up to bandTop).
@@ -634,31 +637,35 @@ class Detector(
     /** The pitch of the most recent samples (the end of SAMPLES); PREFER, the note already sounding, if any. */
     fun analyze(samples: DoubleArray, prefer: Double? = null): Estimate {
         if (samples.isEmpty()) return Estimate(0.0, 0.0, Double.NEGATIVE_INFINITY)
+        // the newest samples, which the level is measured on
         val lastN = min(samples.size, Pitch.MIN_FINE * 2)
         if (samples.size < 4 * rate / fmax) {
+            // Too few samples for any period: only the level, as it comes.
             return Estimate(0.0, 0.0, Pitch.levelDb(samples, samples.size - lastN, lastN))
         }
         // sin lo que queda bajo el margen (a 0,7 de la nota más grave): la continua y el retumbo
         val m0 = Pitch.mean(samples)
         val x = Pitch.highpass(DoubleArray(samples.size) { samples[it] - m0 }, rate, 0.7 * fmin)
+        // el nivel, medido solo donde están las notas (y el ruido que les toca)
         val level = bandLevel(x, lastN)
         if (level < minLevel) return Estimate(0.0, 0.0, level)
         val cn = min(x.size, coarseSize)
         val coarse = x.copyOfRange(x.size - cn, x.size)
         val cm = Pitch.mean(coarse)
         for (i in coarse.indices) coarse[i] -= cm
-        var (period, clarity, found) = Pitch.coarse(coarse, rate, fmin, fmax)
+        val (period, firstClarity, found) = Pitch.coarse(coarse, rate, fmin, fmax)
+        var clarity = firstClarity
         if (period > 0) {
             // La claridad, otra vez, sobre los parciales bajos de la altura hallada. Por un micrófono de teléfono la
             // fundamental de una cuerda grave llega débil y mandan los parciales altos, que suben por la
             // inarmonicidad y se hunden antes en el ruido: el cuadro deja de parecer periódico aunque la nota esté
             // clara. Como Strobie (Davorin Šego), que detecta bajo un pasabajos.
             val corner = max(Pitch.COARSE_LOWPASS_MIN, Pitch.COARSE_HARMONICS * rate / period)
+            // (una nota aguda no lo necesita: su corte quedaría sobre la banda entera)
             if (corner < 0.4 * rate) {
-                val again = Pitch.coarse(Pitch.lowpass(coarse, rate, corner), rate, fmin, fmax)
-                if (again.first > 0 && again.second > clarity) {
-                    period = again.first; clarity = again.second; found = again.third
-                }
+                // Only the clarity is taken from the filtered frame; the period stays the one of the whole band.
+                val (_, lowClarity) = Pitch.coarsePeriod(Pitch.lowpass(coarse, rate, corner), rate, fmin, fmax)
+                clarity = max(clarity, lowClarity)
             }
         }
         if (period <= 0 || clarity < minClarity) return Estimate(0.0, clarity, level)

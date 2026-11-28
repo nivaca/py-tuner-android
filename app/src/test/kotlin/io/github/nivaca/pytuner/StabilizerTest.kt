@@ -152,23 +152,6 @@ class StabilizerTest {
     }
 
     @Test
-    fun aFadingTailIsNotLearned() {
-        // Una nota que deja de leerse y se sigue apagando, de -30 a -48 dB en tres segundos: el piso no la aprende
-        // (si no, la puerta subiría sobre ella); después, el fondo sí.
-        val f = NoiseFloor()
-        var t = feedFloor(f, -50.0, false, 0.0, 2.0)
-        t = feedFloor(f, -20.0, true, t, 1.0)
-        val start = t
-        while (t < start + 3.0) {
-            f.update(-30.0 - 6.0 * (t - start), false, t)
-            t += 0.025
-        }
-        assertTrue(f.floor!! < -49.5)
-        feedFloor(f, -46.0, false, t, 5.0)
-        assertTrue(f.floor!! > -47.0)
-    }
-
-    @Test
     fun aLouderRoomIsCaughtUpSlowly() {
         val f = NoiseFloor()
         var t = feedFloor(f, -50.0, false, 0.0, 2.0)

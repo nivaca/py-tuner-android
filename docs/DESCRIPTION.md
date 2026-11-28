@@ -183,9 +183,10 @@ puts them sharp, which breaks the repetition of the waveform, and they
 are the first to sink into the noise.  The clarity was 0.46 to 0.79 in
 the attack, under the 0.75 a frame needs, although the period it found
 was right.  Low-passed at a few hundred hertz, the same frames gave 0.94
-to 0.99.  Now `Detector.analyze` looks a second time at the clarity, on
-the frame low-passed at eight times the pitch found (and never under
-200 Hz), and keeps the clearer of the two.  The low-pass is a new
+to 0.99.  Now `Detector.analyze` measures the clarity a second time, on
+the frame low-passed at twelve times the pitch found (and never under
+200 Hz), and keeps the higher of the two; the period, and all that
+follows it, still come from the whole band.  The low-pass is a new
 `Pitch.lowpass`, applied as the high-pass already was, by its magnitude
 in the frequency domain, so without any phase shift.
 
@@ -193,28 +194,34 @@ The second stage was the level gate.  The level of a frame was its RMS
 over the whole band, and it had to stand 10 dB over the noise floor
 learned from the room; but a low note keeps its sound in a few narrow
 partials, and in the whole band its level falls into the noise long
-before they do.  Worse, once the note was no longer detected, the floor
-followed the fading tail as if it were the room, and the gate rose over
-it.  Now the level is measured only in the band of the notes, up to
-twice the highest note of the range (and never under 500 Hz), both for
-the note and for the floor, and `NoiseFloor` does not learn while the
-level keeps reaching new lows after a note: that is its tail.
+before they do.  Now the level is measured only in the band of the
+notes, up to twice the highest note of the range (and never under
+500 Hz), both for the note and for the floor.
 
 Before choosing these changes I read how other free tuners treat low
 notes: Strobie, Tuner by Michael Moessner, Lingot, aubio, Tartini and
 Tuneo.  None of them needs the fundamental, and none asks for clarity
 over the whole band: Strobie low-passes what it detects at 5 kHz, and
-Lingot analyses only up to about three times its highest note.  On the
-same synthetic recordings, the first reading now comes after 0.07 to
-0.10 s, the note is shown 95 to 100 % of the time with the bass's strings
-and 90 to 100 % in the chromatic mode, and the room alone still gives no
-pitch.  The same change went then into py-tuner 0.5.0.
+Lingot analyses only up to about three times its highest note.
+
+The first version of the change, committed here, was then carried to
+py-tuner, and there the real guitar recordings of its
+`tools/evaluate.py` found it worse than before: taking the period too
+from the filtered frame, with the corner at eight times the pitch, gave
+a shifted reading 46 cents off and more false notes in the chromatic
+mode, and a third rule, that the noise floor should not learn the fading
+tail of a note, let the tail of a noisy guitar E through as a false
+note.  Both went, here and there, and py-tuner 0.5.0 has the same
+analysis as this version.  With what remains, the recordings give what
+they gave before; on the synthetic bass, the first reading comes after
+0.1 s and the note is shown 92 to 100 % of the time, with the bass's
+strings and in the chromatic mode, and the room alone gives no pitch.
 
 
 Testing
 -------
 
-There are 87 tests in Kotlin, run on the JVM, and 20 in Python.
+There are 86 tests in Kotlin, run on the JVM, and 20 in Python.
 The first ones are those of py-tuner, translated: the transform against its
 definition and against its inverse; the selection against a sort; the note
 names, their reading and the instruments; the detector on the open strings of
@@ -231,8 +238,7 @@ a ringing string not, and a note from silence that waits); a gliding double
 bass string, which the steady response holds to less than half the
 movement of the normal one; a bass's low E through a phone's microphone,
 read within 0.2 s of the pluck and shown most of the time while it fades,
-and the room alone without a pitch; the low-pass; the noise floor, which
-does not learn a fading tail; the strobe, whose bands move
+and the room alone without a pitch; the low-pass; the noise floor; the strobe, whose bands move
 one, two and four stripes a second per cent and stand still on a stiff string
 with its inharmonicity; the needle's scales, the spectrum, the texts and the
 reference tone. Others check the settings: the values that do not serve, the
@@ -247,5 +253,5 @@ the right note within two tenths of a cent.
 
 Without the texts of `LICENSES/` and the documentation, py-tuner for Android
 has 61 files of its own (code, layouts, texts, build files, the store texts,
-tests and tools) with about 8,140 lines: 3,660 of Kotlin in the app, 1,220
+tests and tools) with about 8,120 lines: 3,660 of Kotlin in the app, 1,200
 in its tests and 2,140 in the tools.
