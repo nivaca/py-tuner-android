@@ -5,7 +5,7 @@ Los cambios de py-tuner para Android, la versión para Android de
 [GitHub](https://github.com/nivaca/py-tuner-android) y en
 [Codeberg](https://codeberg.org/nivaca/py-tuner-android).
 
-## Sin publicar
+## 1.3 — 2026-11-29
 
 - Un diapasón, una nota que suena hasta que se detiene: el botón con un
   diapasón lo hace sonar en la nota del tono de referencia (la cuerda fija,

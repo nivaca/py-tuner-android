@@ -5,7 +5,7 @@ All notable changes to py-tuner for Android, the Android version of
 [GitHub](https://github.com/nivaca/py-tuner-android) and
 [Codeberg](https://codeberg.org/nivaca/py-tuner-android).
 
-## Unreleased
+## 1.3 — 2026-11-29
 
 - A tuning fork, a note that sounds until it is stopped: the button with a
   tuning fork starts it on the note of the reference tone (the locked
