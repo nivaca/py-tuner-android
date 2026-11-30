@@ -15,7 +15,7 @@ Los cambios de py-tuner para Android, la versión para Android de
   y a la cejilla sin que el sonido se corte, y tiene dos armónicos débiles,
   para que las cuerdas graves de un contrabajo se oigan en el altavoz del
   teléfono. Calla al salir de la app.
-- Los botones del tono y del diapasón son íconos (un altavoz y un
+- Los botones del tono y del diapasón son íconos (una negra y un
   diapasón), y la configuración es una rueda dentada en la barra de arriba.
 
 ## 1.2 — 2026-11-28

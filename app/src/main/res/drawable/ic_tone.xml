@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- El tono: un altavoz y dos ondas (el mismo dibujo que gui/icons.py de py-tuner) -->
+<!-- El tono: una negra, la cabeza ovalada e inclinada y la plica hacia arriba (el mismo dibujo que gui/icons.py
+     de py-tuner) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
@@ -8,10 +9,8 @@
     android:viewportHeight="24">
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M3,9h4l5,-4v14l-5,-4H3z" />
+        android:pathData="M5.05,18.44A4.2,3.2 -20,1 1,12.95 15.56A4.2,3.2 -20,1 1,5.05 18.44Z" />
     <path
-        android:pathData="M15.5,8.5a5,5 0,0 1,0 7M18.5,5.5a9.5,9.5 0,0 1,0 13"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeLineCap="round"
-        android:strokeWidth="2" />
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M11.2,16V3h2v13z" />
 </vector>

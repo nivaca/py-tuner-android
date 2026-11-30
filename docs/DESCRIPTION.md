@@ -239,7 +239,7 @@ The window got a row that shows while the fork sounds, with its note (in
 the names of the settings, transposed as the names shown are) and its
 octave in two lists, and ♭ and ♯ to move it a semitone.  The words of the
 buttons became icons, drawn as vectors with the same strokes as in
-py-tuner: a loudspeaker for the tone, a tuning fork, highlighted while it
+py-tuner: a quarter note for the tone, a tuning fork, highlighted while it
 sounds, and a gear for the settings, now in the top bar.  The fork stops
 when the app is left, as the microphone does.
 

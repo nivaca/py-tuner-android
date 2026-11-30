@@ -15,7 +15,7 @@ All notable changes to py-tuner for Android, the Android version of
   and the capo without a break in the sound, and has two weak harmonics,
   so that the low strings of a double bass are heard through the phone's
   loudspeaker. It stops when the app is left.
-- The buttons of the tone and the fork are icons (a loudspeaker and a
+- The buttons of the tone and the fork are icons (a quarter note and a
   tuning fork), and the settings are a gear in the top bar.
 
 ## 1.2 — 2026-11-28

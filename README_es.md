@@ -71,7 +71,7 @@ Qué hace
   aprendido mientras no suena nada.
 - Desviaciones de unos cents para cualquier nota (menú > Desviaciones de las
   notas), los nombres transpuestos para un instrumento transpositor, una
-  cejilla y un tono de referencia (el botón del altavoz: la cuerda fija, o la
+  cejilla y un tono de referencia (el botón de la negra: la cuerda fija, o la
   nota que se muestra, o el La 4).
 - Un diapasón (el botón del diapasón): la misma nota suena hasta que se
   detiene, y mientras suena una fila deja elegir su nota (La, La♯, Si...) y

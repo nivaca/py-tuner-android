@@ -70,7 +70,7 @@ What it does
   nothing plays, are ignored.
 - Offsets of a few cents for any note (menu > Note offsets), the names
   transposed for a transposing instrument, a capo, and a reference tone
-  (the loudspeaker button: the locked string, or the note shown, or A4).
+  (the button with a quarter note: the locked string, or the note shown, or A4).
 - A tuning fork (the button with a tuning fork): the same note sounds until
   it is stopped, and while it sounds a row lets you choose its note (A, A♯,
   B...) and octave, or move it a semitone with ♭ and ♯. It follows another
