@@ -5,6 +5,19 @@ All notable changes to py-tuner for Android, the Android version of
 [GitHub](https://github.com/nivaca/py-tuner-android) and
 [Codeberg](https://codeberg.org/nivaca/py-tuner-android).
 
+## Unreleased
+
+- A tuning fork, a note that sounds until it is stopped: the button with a
+  tuning fork starts it on the note of the reference tone (the locked
+  string, or the note shown, or A4), and while it sounds a row lets you
+  choose its note (A, A♯, B...) and its octave, or move it a semitone with
+  ♭ and ♯. It follows another string locked, the reference A, the offsets
+  and the capo without a break in the sound, and has two weak harmonics,
+  so that the low strings of a double bass are heard through the phone's
+  loudspeaker. It stops when the app is left.
+- The buttons of the tone and the fork are icons (a loudspeaker and a
+  tuning fork), and the settings are a gear in the top bar.
+
 ## 1.2 — 2026-11-28
 
 - Low notes through a phone's microphone, such as the low E of a bass,

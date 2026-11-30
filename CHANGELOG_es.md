@@ -5,6 +5,19 @@ Los cambios de py-tuner para Android, la versión para Android de
 [GitHub](https://github.com/nivaca/py-tuner-android) y en
 [Codeberg](https://codeberg.org/nivaca/py-tuner-android).
 
+## Sin publicar
+
+- Un diapasón, una nota que suena hasta que se detiene: el botón con un
+  diapasón lo hace sonar en la nota del tono de referencia (la cuerda fija,
+  o la nota que se muestra, o el La 4), y mientras suena una fila deja
+  elegir su nota (La, La♯, Si...) y su octava, o moverlo un semitono con ♭
+  y ♯. Sigue a otra cuerda fijada, al La de referencia, a las desviaciones
+  y a la cejilla sin que el sonido se corte, y tiene dos armónicos débiles,
+  para que las cuerdas graves de un contrabajo se oigan en el altavoz del
+  teléfono. Calla al salir de la app.
+- Los botones del tono y del diapasón son íconos (un altavoz y un
+  diapasón), y la configuración es una rueda dentada en la barra de arriba.
+
 ## 1.2 — 2026-11-28
 
 - Las notas graves por el micrófono de un teléfono, como el Mi grave de

@@ -16,6 +16,7 @@ import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.SharedPreferences
+import android.content.res.ColorStateList
 import android.content.pm.PackageManager
 import android.graphics.Typeface
 import android.os.Build
@@ -36,6 +37,7 @@ import android.widget.LinearLayout
 import android.widget.PopupMenu
 import android.widget.Spinner
 import android.widget.TextView
+import android.widget.ImageButton
 import kotlin.math.round
 
 class MainActivity : Activity() {
@@ -58,6 +60,14 @@ class MainActivity : Activity() {
     private lateinit var stringsRow: LinearLayout
     private lateinit var statusText: TextView
     private lateinit var level: LevelView
+    private lateinit var forkButton: ImageButton
+    private lateinit var forkRow: View
+    private lateinit var forkNote: Spinner
+    private lateinit var forkOctave: Spinner
+    private var forkLoading = false
+    private val fork = Fork()
+    private var forkMidi = 69
+    private var inputText: CharSequence = ""  // lo que dice la barra de estado de la entrada
     private val stringButtons = mutableListOf<Button>()
 
     var s = Settings()
@@ -116,6 +126,8 @@ class MainActivity : Activity() {
         Choreographer.getInstance().removeFrameCallback(frame)
         stopListening()
         Tone.stop()
+        // (el diapasón no suena en segundo plano)
+        if (fork.playing) toggleFork(false)
         super.onPause()
     }
 
@@ -171,10 +183,31 @@ class MainActivity : Activity() {
         down.tooltipText = getString(R.string.a4_down)
         up.tooltipText = getString(R.string.a4_up)
         a4Button.setOnClickListener { a4Menu() }
-        findViewById<Button>(R.id.tone).apply {
+        findViewById<ImageButton>(R.id.tone).apply {
             setOnClickListener { playTone() }
             tooltipText = getString(R.string.tone_help)
         }
+        forkButton = findViewById(R.id.fork)
+        forkRow = findViewById(R.id.fork_row)
+        forkNote = findViewById(R.id.fork_note)
+        forkOctave = findViewById(R.id.fork_octave)
+        forkButton.tooltipText = getString(R.string.fork_help)
+        forkButton.setOnClickListener { toggleFork(!fork.playing) }
+        findViewById<Button>(R.id.fork_down).apply {
+            tooltipText = getString(R.string.fork_down)
+            setOnClickListener { stepFork(-1) }
+        }
+        findViewById<Button>(R.id.fork_up).apply {
+            tooltipText = getString(R.string.fork_up)
+            setOnClickListener { stepFork(1) }
+        }
+        forkOctave.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, (0..8).map { it.toString() })
+        val picked = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) = forkPicked()
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
+        }
+        forkNote.onItemSelectedListener = picked
+        forkOctave.onItemSelectedListener = picked
     }
 
     private fun selected(action: (Int) -> Unit) = object : AdapterView.OnItemSelectedListener {
@@ -235,6 +268,7 @@ class MainActivity : Activity() {
     /** Applies NEW: saves it and gives it to the listener (which reopens the input if that changed). */
     fun change(new: Settings) {
         val v = new.validated()
+        val oldString = s.string
         val inputChanged = v.source != s.source
         s = v
         loadControls(v)
@@ -243,6 +277,14 @@ class MainActivity : Activity() {
             stopListening()
             start()
         } else listener?.configure(v)
+        // el diapasón pasa a la cuerda fijada, y sigue al La, a las desviaciones y a la cejilla
+        if (fork.playing) {
+            val string = v.string
+            val tuner = currentTuner()
+            if (string != null && string != oldString && string < tuner.stringMidis.size)
+                forkMidi = tuner.stringMidis[string]
+            soundFork()
+        }
     }
 
     private fun stepA4(delta: Double) {
@@ -293,7 +335,11 @@ class MainActivity : Activity() {
     // --- el menú
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menu.add(0, 1, 1, R.string.menu_settings)
+        // la configuración, como una rueda dentada en la barra (si cabe)
+        menu.add(0, 1, 1, R.string.menu_settings).apply {
+            setIcon(R.drawable.ic_settings)
+            setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
+        }
         menu.add(0, 2, 2, R.string.menu_offsets)
         menu.add(0, 3, 3, R.string.menu_tunings)
         menu.add(0, 4, 4, R.string.menu_licences)
@@ -326,7 +372,8 @@ class MainActivity : Activity() {
             return
         }
         listener = l
-        statusText.text = describe(l)
+        inputText = describe(l)
+        statusText.text = inputText
     }
 
     private fun describe(l: Listener): String {
@@ -343,15 +390,77 @@ class MainActivity : Activity() {
         listener = null
     }
 
+    /** The tuner listening, or one made for the settings (the targets are the same). */
+    private fun currentTuner(): Tuner = listener?.takeIf { it.isTuning() }?.tuner ?: Tuner(s, 48000)
+
+    /** Starts the tuning fork on the note of the tone, or stops it. */
+    private fun toggleFork(on: Boolean) {
+        showFork(on)
+        if (!on) {
+            fork.stop()
+            statusText.text = inputText
+            return
+        }
+        forkMidi = Tone.targetMidi(s, currentTuner(), shown)
+        soundFork()
+    }
+
+    /** The fork's button highlighted, and its row shown, while it sounds. */
+    private fun showFork(on: Boolean) {
+        val accent = obtainStyledAttributes(intArrayOf(android.R.attr.colorAccent)).run {
+            val c = getColor(0, 0); recycle(); c
+        }
+        forkButton.backgroundTintList = if (on) ColorStateList.valueOf(accent) else null
+        forkRow.visibility = if (on) View.VISIBLE else View.GONE
+    }
+
+    /** Puts the fork's note in its two lists, in the names of the settings, without reacting to it. */
+    private fun fillFork() {
+        forkLoading = true
+        val names = (0 until 12).map { Notes.name(it, s.names, s.accidentals) }
+        val adapter = forkNote.adapter
+        if (adapter == null || (0 until adapter.count).map { adapter.getItem(it) } != names)
+            forkNote.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, names)
+        val (pc, octave) = Tone.written(forkMidi, s.transpose)
+        forkNote.setSelection(pc, false)
+        forkOctave.setSelection(octave.coerceIn(0, 8), false)
+        // (los avisos de la selección llegan después, en la cola: se los deja pasar antes de escuchar otra vez)
+        forkRow.post { forkLoading = false }
+    }
+
+    /** Another note or octave chosen for the fork. */
+    private fun forkPicked() {
+        if (forkLoading || !fork.playing) return
+        val midi = Tone.sounding(forkNote.selectedItemPosition, forkOctave.selectedItemPosition, s.transpose)
+        if (midi == forkMidi) return
+        forkMidi = midi
+        soundFork()
+    }
+
+    private fun stepFork(semitones: Int) {
+        if (!fork.playing) return
+        forkMidi = Tone.step(forkMidi, semitones)
+        soundFork()
+    }
+
+    /** Sounds the fork at its note, tuned as the tuner tunes it, and says which. */
+    private fun soundFork() {
+        val freq = currentTuner().targetFrequency(forkMidi)
+        try {
+            fork.start(freq)
+        } catch (e: Exception) {
+            statusText.text = getString(R.string.cannot_play, e.message ?: e.javaClass.simpleName)
+            showFork(false)
+            return
+        }
+        fillFork()
+        statusText.text = getString(R.string.fork_playing, Display.noteFull(forkMidi, s), Display.freqText(freq, comma))
+    }
+
     /** Plays the locked string, or else the note shown, or else A4 (as pianito's tone, by Axel Stevens). */
     private fun playTone() {
-        val tuner = listener?.takeIf { it.isTuning() }?.tuner ?: Tuner(s, 48000)
-        val r = shown
-        val midi = when {
-            s.string != null && s.string!! < tuner.stringMidis.size -> tuner.stringMidis[s.string!!]
-            r != null && r.active && r.targetMidi != null -> r.targetMidi
-            else -> 69
-        }
+        val tuner = currentTuner()
+        val midi = Tone.targetMidi(s, tuner, shown)
         val freq = tuner.targetFrequency(midi)
         try {
             Tone.play(freq)

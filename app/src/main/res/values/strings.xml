@@ -9,6 +9,13 @@
     <string name="a4_range">From %1$s to %2$s Hz, in tenths of a hertz.</string>
     <string name="tone">Tone</string>
     <string name="tone_help">Play the note: the locked string, or the note shown, or A4</string>
+    <string name="fork">Tuning fork</string>
+    <string name="fork_note">The note of the tuning fork</string>
+    <string name="fork_octave">The octave of the tuning fork</string>
+    <string name="fork_help">A tuning fork: the note of the tone, sounding until you stop it</string>
+    <string name="fork_down">The tuning fork a semitone down</string>
+    <string name="fork_up">The tuning fork a semitone up</string>
+    <string name="fork_playing">Tuning fork: %1$s, %2$s Hz</string>
     <string name="level">Level</string>
     <string name="play_a_note">Play a note</string>
     <string name="cents_value">%1$s cents</string>

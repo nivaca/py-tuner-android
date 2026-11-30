@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- La configuración: una rueda dentada de ocho dientes, con su agujero -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:tint="?android:attr/textColorPrimary"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M19.21 9.02 L19.70 10.78 L22.44 10.85 L22.44 13.15 L19.70 13.22 L19.21 14.98 L18.31 16.58 L20.19 18.57 L18.57 20.19 L16.58 18.31 L14.98 19.21 L13.22 19.70 L13.15 22.44 L10.85 22.44 L10.78 19.70 L9.02 19.21 L7.42 18.31 L5.43 20.19 L3.81 18.57 L5.69 16.58 L4.79 14.98 L4.30 13.22 L1.56 13.15 L1.56 10.85 L4.30 10.78 L4.79 9.02 L5.69 7.42 L3.81 5.43 L5.43 3.81 L7.42 5.69 L9.02 4.79 L10.78 4.30 L10.85 1.56 L13.15 1.56 L13.22 4.30 L14.98 4.79 L16.58 5.69 L18.57 3.81 L20.19 5.43 L18.31 7.42 Z M15,12a3,3 0,1 0,-6 0a3,3 0,1 0,6 0Z" />
+</vector>

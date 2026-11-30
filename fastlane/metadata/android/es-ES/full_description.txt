@@ -6,7 +6,7 @@
 <li>El La de referencia de 380 a 480 Hz, en décimas de hercio.</li>
 <li>Una aguja (lineal, o fina, con los últimos cents abiertos) y un estroboscopio de verdad, cuyas bandas siguen la fase de las parciales de la cuerda: el modo vernier (una parcial a tres velocidades) o el de armónicos (las parciales 1, 2 y 3).</li>
 <li>La historia de la desviación, y el espectro con sus picos más claros nombrados.</li>
-<li>El ruido del cuarto, aprendido e ignorado; desviaciones para cualquier nota; transposición; cejilla; un tono de referencia.</li>
+<li>El ruido del cuarto, aprendido e ignorado; desviaciones para cualquier nota; transposición; cejilla; un tono de referencia, y un diapasón que suena hasta que se detiene, en la nota y la octava que se elijan.</li>
 <li>Los nombres de las notas en inglés, latino (Do Re Mi) o alemán, con sostenidos, bemoles o ambos.</li>
 <li>El sonido sin procesar donde el teléfono lo permite.</li>
 <li>La misma configuración que py-tuner para el escritorio, copiada a él e importada de él.</li>

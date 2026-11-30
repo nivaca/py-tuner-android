@@ -8,6 +8,13 @@
     <string name="a4_range">De %1$s a %2$s Hz, en décimas de hercio.</string>
     <string name="tone">Tono</string>
     <string name="tone_help">Tocar la nota: la cuerda fija, o la nota que se muestra, o el La 4</string>
+    <string name="fork">Diapasón</string>
+    <string name="fork_note">La nota del diapasón</string>
+    <string name="fork_octave">La octava del diapasón</string>
+    <string name="fork_help">Un diapasón: la nota del tono, que suena hasta que se detiene</string>
+    <string name="fork_down">El diapasón un semitono abajo</string>
+    <string name="fork_up">El diapasón un semitono arriba</string>
+    <string name="fork_playing">Diapasón: %1$s, %2$s Hz</string>
     <string name="level">Nivel</string>
     <string name="play_a_note">Toque una nota</string>
     <string name="cents_value">%1$s cents</string>

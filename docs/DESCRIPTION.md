@@ -7,7 +7,7 @@ Nicolas Vaughan made it in November 2026, as the Android version of
 py-tuner 0.3.0, his tuner for the desktop (Python, numpy and Qt), made the
 same month: the analysis of py-tuner was translated into Kotlin, and the
 window was written again for a phone; the current one is 1.2. Here I
-explain how it was made, in seven stages.
+explain how it was made, in eight stages.
 
 py-tuner for Android is free software, under the GNU General Public
 License, version 3 or later. It carries only the Kotlin standard library
@@ -218,10 +218,36 @@ they gave before; on the synthetic bass, the first reading comes after
 strings and in the chromatic mode, and the room alone gives no pitch.
 
 
+8. A tuning fork
+----------------
+
+The reference tone lasts three seconds and fades as a string does; to tune
+with the hands on the peg, a note that goes on sounding is better.  The
+tuning fork came from py-tuner 0.6.0, and the analysis is untouched.  The
+`Fork` of `Tone.kt` makes its samples in blocks of 1,024, which a thread
+of its own writes to an `AudioTrack` in streaming mode while it sounds.
+It keeps its phase from one block to the next, so its note can change
+(another string, a semitone, another A or a capo) without a click, and
+it rises and falls in 30 ms.  A loop of a fixed length, as the tone uses,
+could not do this: a loop of a second holds a whole number of periods,
+and on E1 the nearest one is up to 20 cents away.  The sound is almost a
+sine, with a second and a third harmonic, at 0.3 and 0.12 of the
+fundamental: a phone's loudspeaker gives nothing at 41 Hz, and the ear
+takes the low E of a double bass from those harmonics.
+
+The window got a row that shows while the fork sounds, with its note (in
+the names of the settings, transposed as the names shown are) and its
+octave in two lists, and ♭ and ♯ to move it a semitone.  The words of the
+buttons became icons, drawn as vectors with the same strokes as in
+py-tuner: a loudspeaker for the tone, a tuning fork, highlighted while it
+sounds, and a gear for the settings, now in the top bar.  The fork stops
+when the app is left, as the microphone does.
+
+
 Testing
 -------
 
-There are 86 tests in Kotlin, run on the JVM, and 20 in Python.
+There are 91 tests in Kotlin, run on the JVM, and 20 in Python.
 The first ones are those of py-tuner, translated: the transform against its
 definition and against its inverse; the selection against a sort; the note
 names, their reading and the instruments; the detector on the open strings of
@@ -241,7 +267,8 @@ read within 0.2 s of the pluck and shown most of the time while it fades,
 and the room alone without a pitch; the low-pass; the noise floor; the strobe, whose bands move
 one, two and four stripes a second per cent and stand still on a stiff string
 with its inharmonicity; the needle's scales, the spectrum, the texts and the
-reference tone. Others check the settings: the values that do not serve, the
+reference tone; and the tuning fork (its pitch on E1, a change of note
+without a click, its fades, and its note written as the names shown are). Others check the settings: the values that do not serve, the
 JSON written and read back, a `settings.json` of py-tuner read, the editor of
 tunings, the Spanish names, and that the licences of the app and of the
 documents agree. The tests in Python check the tools of the release
@@ -252,6 +279,6 @@ APK, to measure its speed (stage 3); each of the five cases measured gave
 the right note within two tenths of a cent.
 
 Without the texts of `LICENSES/` and the documentation, py-tuner for Android
-has 61 files of its own (code, layouts, texts, build files, the store texts,
-tests and tools) with about 8,120 lines: 3,660 of Kotlin in the app, 1,200
+has 65 files of its own (code, layouts, texts, build files, the store texts,
+tests and tools) with about 8,540 lines: 3,890 of Kotlin in the app, 1,280
 in its tests and 2,140 in the tools.
