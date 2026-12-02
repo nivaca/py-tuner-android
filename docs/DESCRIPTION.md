@@ -7,7 +7,7 @@ Nicolas Vaughan made it in November 2026, as the Android version of
 py-tuner 0.3.0, his tuner for the desktop (Python, numpy and Qt), made the
 same month: the analysis of py-tuner was translated into Kotlin, and the
 window was written again for a phone; the current one is 1.3. Here I
-explain how it was made, in eight stages.
+explain how it was made, in nine stages.
 
 py-tuner for Android is free software, under the GNU General Public
 License, version 3 or later. It carries only the Kotlin standard library
@@ -134,9 +134,8 @@ and tunings.
 The tools of the release were taken from Slowdown, my Android version of
 py-slowdown: one command publishes a version from the changelogs, builds the
 APK from its signed tag, signs it and its sums with the key of py-tuner,
-checks every signature with only the public key, releases it on GitHub and
-Codeberg, puts it in my F-Droid repository and publishes the source on
-Zenodo. It was changed so that the first time it releases the version
+checks every signature with only the public key, releases it on GitHub,
+puts it in my F-Droid repository and publishes the source on Zenodo. It was changed so that the first time it releases the version
 written in the build, 1.0, instead of the next one. The app has its own
 Android signing key, kept out of git. The recipe for F-Droid's own
 repository is in `fdroid/`, with the texts and the icon of the store in
@@ -244,6 +243,19 @@ sounds, and a gear for the settings, now in the top bar.  The fork stops
 when the app is left, as the microphone does.
 
 
+9. GitHub only
+--------------
+
+I stopped using Codeberg for my programs. From 1.4 the source and the
+releases of the app are on GitHub alone, and the copy on Codeberg is no
+longer kept up to date. The release script lost its Codeberg steps, which
+made a second release there with `tea`, and the README, the About dialog,
+the documents and the credits name GitHub only. My F-Droid repository did
+not move: it is still served from Codeberg's pages, at
+`https://nivaca.codeberg.page/fdroid/repo`, and each release still puts its
+APK there, so nothing changes for whoever added it to F-Droid.
+
+
 Testing
 -------
 
@@ -280,5 +292,5 @@ the right note within two tenths of a cent.
 
 Without the texts of `LICENSES/` and the documentation, py-tuner for Android
 has 65 files of its own (code, layouts, texts, build files, the store texts,
-tests and tools) with about 8,540 lines: 3,890 of Kotlin in the app, 1,280
-in its tests and 2,140 in the tools.
+tests and tools) with about 8,490 lines: 3,890 of Kotlin in the app, 1,280
+in its tests and 2,090 in the tools.

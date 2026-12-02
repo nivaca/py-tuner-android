@@ -18,7 +18,7 @@ La decisión principal fue dejar Python. Con Chaquopy, como en py-words, el APK 
 
 ## Implementación
 
-Sin los textos de `LICENSES/` ni la documentación, el programa tiene 65 archivos propios (código, disposiciones, textos, archivos de compilación, los textos de las tiendas, pruebas y herramientas), con unas 8540 líneas: 3890 de Kotlin en la app, 1280 en sus pruebas y 2140 en las herramientas. Está escrito en Kotlin 2.2, sin código nativo, y se compila con Gradle 9.9 y el complemento de Android 9.5 (que trae Kotlin). Lleva solo la biblioteca estándar de Kotlin. Las herramientas de publicación están en Python.
+Sin los textos de `LICENSES/` ni la documentación, el programa tiene 65 archivos propios (código, disposiciones, textos, archivos de compilación, los textos de las tiendas, pruebas y herramientas), con unas 8490 líneas: 3890 de Kotlin en la app, 1280 en sus pruebas y 2090 en las herramientas. Está escrito en Kotlin 2.2, sin código nativo, y se compila con Gradle 9.9 y el complemento de Android 9.5 (que trae Kotlin). Lleva solo la biblioteca estándar de Kotlin. Las herramientas de publicación están en Python.
 
 ### Lo que numpy hacía
 
