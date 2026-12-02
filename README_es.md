@@ -90,7 +90,7 @@ Qué hace
   configuración, en Android 13 y posteriores).
 
 Lo que py-tuner tiene y esta versión no: la interfaz de la terminal, la
-línea de órdenes, la lectura de grabaciones WAV y la elección de la tarjeta
+línea de comandos, la lectura de grabaciones WAV y la elección de la tarjeta
 de sonido y de su canal (el teléfono tiene su micrófono).
 
 
