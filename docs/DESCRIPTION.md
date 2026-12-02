@@ -6,7 +6,7 @@ with a chromatic mode for any other instrument, on an Android phone.
 Nicolas Vaughan made it in November 2026, as the Android version of
 py-tuner 0.3.0, his tuner for the desktop (Python, numpy and Qt), made the
 same month: the analysis of py-tuner was translated into Kotlin, and the
-window was written again for a phone; the current one is 1.3. Here I
+window was written again for a phone; the current one is 1.4. Here I
 explain how it was made, in nine stages.
 
 py-tuner for Android is free software, under the GNU General Public

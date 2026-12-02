@@ -4,7 +4,7 @@ All notable changes to py-tuner for Android, the Android version of
 [py-tuner](https://github.com/nivaca/py-tuner). The source is on
 [GitHub](https://github.com/nivaca/py-tuner-android).
 
-## Unreleased
+## 1.4 — 2026-12-01
 
 - The source and the releases are on GitHub only; the Codeberg repository
   is no longer kept up to date (the F-Droid repository stays where it is).
