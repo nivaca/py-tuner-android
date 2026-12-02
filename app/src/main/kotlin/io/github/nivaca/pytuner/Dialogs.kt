@@ -321,7 +321,7 @@ object Dialogs {
             text = "py-tuner · " + activity.getString(R.string.version, version) + "\n\n" +
                 activity.getString(R.string.about_text) + "\n\n" +
                 "Nicolas Vaughan <nicolasvaughan@proton.me>\n" + activity.getString(R.string.licence) + "\n\n" +
-                "https://github.com/nivaca/py-tuner-android\nhttps://codeberg.org/nivaca/py-tuner-android"
+                "https://github.com/nivaca/py-tuner-android"
             Linkify.addLinks(this, Linkify.WEB_URLS or Linkify.EMAIL_ADDRESSES)
             movementMethod = LinkMovementMethod.getInstance()
         }

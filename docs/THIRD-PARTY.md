@@ -63,6 +63,6 @@ Tools that build and test it
 | [JSON-java](https://github.com/stleary/JSON-java) (org.json) 20250517 | Public Domain | The JSON of the settings in the tests on the JVM (on Android, the system has its own) |
 | [Python](https://www.python.org) | PSF-2.0 | The tools of the release and their tests |
 | [GnuPG](https://gnupg.org) | GPL-3.0-or-later | Signs the APK, `SHA256SUMS` and the tag |
-| [gh](https://cli.github.com) and [tea](https://gitea.com/gitea/tea) | MIT | Make the releases on GitHub and Codeberg |
+| [gh](https://cli.github.com) | MIT | Makes the releases on GitHub |
 | [fdroidserver](https://gitlab.com/fdroid/fdroidserver) | AGPL-3.0-or-later | Makes the own F-Droid repository |
 | [Inkscape](https://inkscape.org) | GPL-2.0-or-later | Draws the icon of the stores from its SVG |

@@ -23,8 +23,7 @@ Installing
 
 It needs Android 10 or later, and a microphone; it asks for nothing else (it
 does not use the internet). The signed APK of each version is in the
-releases, on [GitHub](https://github.com/nivaca/py-tuner-android/releases)
-and [Codeberg](https://codeberg.org/nivaca/py-tuner-android/releases).
+[releases on GitHub](https://github.com/nivaca/py-tuner-android/releases).
 
 [![Get it on Obtainium](docs/img/badge_obtainium.png)](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.nivaca.pytuner%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fnivaca%2Fpy-tuner-android%22%2C%22author%22%3A%22nivaca%22%2C%22name%22%3A%22py-tuner%22%7D)
 
@@ -148,11 +147,11 @@ F-Droid needs; if the build fails, it undoes the commit and the tag. It
 writes `dist/SHA256SUMS` and its signature `SHA256SUMS.asc`, and checks every
 signature, and the tag's, as a user would, with only the public key; if one
 fails, nothing is published. Then it pushes `main` and the tag to `origin`
-(GitHub and Codeberg), makes the release on each forge with the APK,
+(GitHub), makes the release there with the APK,
 `SHA256SUMS`, their `.asc` and the public key, with notes taken from the
 changelog, puts the APK in my F-Droid repository, and publishes the source
 of the tag on Zenodo. It asks before changing anything, and `--dry-run`
-only says what it would do. It needs `gh`, `tea`, `gpg` with the key of the
+only says what it would do. It needs `gh`, `gpg` with the key of the
 project, a clean `main` and `keystore.properties`. If it stops after
 tagging, running it again publishes what is missing.
 

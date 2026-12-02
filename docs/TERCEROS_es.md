@@ -65,6 +65,6 @@ Herramientas que la compilan y la prueban
 | [JSON-java](https://github.com/stleary/JSON-java) (org.json) 20250517 | Dominio público | El JSON de la configuración en las pruebas en la JVM (en Android, el sistema tiene el suyo) |
 | [Python](https://www.python.org) | PSF-2.0 | Las herramientas de publicación y sus pruebas |
 | [GnuPG](https://gnupg.org) | GPL-3.0-or-later | Firma el APK, `SHA256SUMS` y la etiqueta |
-| [gh](https://cli.github.com) y [tea](https://gitea.com/gitea/tea) | MIT | Hacen las versiones en GitHub y en Codeberg |
+| [gh](https://cli.github.com) | MIT | Hace las versiones en GitHub |
 | [fdroidserver](https://gitlab.com/fdroid/fdroidserver) | AGPL-3.0-or-later | Hace el repositorio de F-Droid propio |
 | [Inkscape](https://inkscape.org) | GPL-2.0-or-later | Dibuja el icono de las tiendas a partir de su SVG |

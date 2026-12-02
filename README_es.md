@@ -22,9 +22,8 @@ Instalación
 -----------
 
 Pide Android 10 o posterior, y un micrófono; no pide nada más (no usa
-internet). El APK firmado de cada versión está en las publicaciones, en
-[GitHub](https://github.com/nivaca/py-tuner-android/releases) y
-[Codeberg](https://codeberg.org/nivaca/py-tuner-android/releases).
+internet). El APK firmado de cada versión está en las
+[publicaciones de GitHub](https://github.com/nivaca/py-tuner-android/releases).
 
 [![Obtenerlo con Obtainium](docs/img/badge_obtainium.png)](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.nivaca.pytuner%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fnivaca%2Fpy-tuner-android%22%2C%22author%22%3A%22nivaca%22%2C%22name%22%3A%22py-tuner%22%7D)
 
@@ -151,11 +150,11 @@ la compilación falla, deshace la confirmación y la etiqueta. Escribe
 `dist/SHA256SUMS` y su firma `SHA256SUMS.asc`, y comprueba cada firma, y la
 de la etiqueta, como lo haría un usuario, solo con la clave pública; si una
 falla, no se publica nada. Después sube `main` y la etiqueta a `origin`
-(GitHub y Codeberg), crea la versión en cada forja con el APK,
+(GitHub), crea allí la versión con el APK,
 `SHA256SUMS`, sus `.asc` y la clave pública, con notas tomadas del registro
 de cambios, pone el APK en mi repositorio de F-Droid y publica el código de
 la etiqueta en Zenodo. Pregunta antes de cambiar nada, y `--dry-run` solo
-dice lo que haría. Necesita `gh`, `tea`, `gpg` con la clave del proyecto, un
+dice lo que haría. Necesita `gh`, `gpg` con la clave del proyecto, un
 `main` limpio y `keystore.properties`. Si se detiene después de etiquetar,
 correrlo otra vez publica lo que falte.
 

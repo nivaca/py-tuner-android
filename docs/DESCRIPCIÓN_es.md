@@ -65,7 +65,7 @@ py-tuner para Android es software libre, bajo la Licencia Pública General de GN
 
 ## Ambiente
 
-Fue desarrollado en noviembre de 2026 en Fedora 45, con el SDK de Android de línea de comandos (sin Android Studio; plataforma 36, build-tools 36.1), Java 25 y Gradle 9.9, y medido en un Moto g55 5G con Android 16. El código está en GitHub (https://github.com/nivaca/py-tuner-android) y en Codeberg (https://codeberg.org/nivaca/py-tuner-android); las versiones, con el APK firmado, `SHA256SUMS`, sus firmas de OpenPGP (con la clave de py-tuner) y la clave pública, se publican en los dos, y también en el repositorio de F-Droid del autor (https://nivaca.codeberg.page/fdroid/repo) y, el código de cada versión, en Zenodo.
+Fue desarrollado en noviembre de 2026 en Fedora 45, con el SDK de Android de línea de comandos (sin Android Studio; plataforma 36, build-tools 36.1), Java 25 y Gradle 9.9, y medido en un Moto g55 5G con Android 16. El código está en GitHub (https://github.com/nivaca/py-tuner-android); las versiones, con el APK firmado, `SHA256SUMS`, sus firmas de OpenPGP (con la clave de py-tuner) y la clave pública, se publican allí, y también en el repositorio de F-Droid del autor (https://nivaca.codeberg.page/fdroid/repo) y, el código de cada versión, en Zenodo.
 
 Se instala abriendo el APK en el teléfono, con Obtainium o desde ese repositorio de F-Droid. Para compilarlo, con el SDK en `local.properties`: `./gradlew installDebug`; `tools/test.sh` corre las pruebas, y `python3 tools/release.py` publica una versión. La configuración se guarda en las preferencias de la app (`shared_prefs/settings.xml`, con el JSON de py-tuner bajo la clave `settings`), y se borra al desinstalarla.
 
