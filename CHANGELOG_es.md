@@ -4,6 +4,13 @@ Los cambios de py-tuner para Android, la versión para Android de
 [py-tuner](https://github.com/nivaca/py-tuner). El código está en
 [GitHub](https://github.com/nivaca/py-tuner-android).
 
+## Sin publicar
+
+- El guion de publicación (`tools/release.py`) pone la etiqueta con
+  nicolasvaughan@proton.me, la dirección de la clave de firma, como la de
+  quien etiqueta, para que GitHub la muestre como verificada; los commits
+  conservan la suya.
+
 ## 1.5 — 2026-12-08
 
 - Una lectura más estable y más precisa en cuerdas reales, con el mismo

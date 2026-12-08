@@ -4,6 +4,13 @@ All notable changes to py-tuner for Android, the Android version of
 [py-tuner](https://github.com/nivaca/py-tuner). The source is on
 [GitHub](https://github.com/nivaca/py-tuner-android).
 
+## Unreleased
+
+- The release script (`tools/release.py`) makes the tag with
+  nicolasvaughan@proton.me, the address of the signing key, as the
+  tagger's, so that GitHub shows the tag as verified; the commits keep
+  their own address.
+
 ## 1.5 — 2026-12-08
 
 - A steadier and more precise reading on real strings, the same analysis
