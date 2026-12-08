@@ -4,7 +4,7 @@ Los cambios de py-tuner para Android, la versión para Android de
 [py-tuner](https://github.com/nivaca/py-tuner). El código está en
 [GitHub](https://github.com/nivaca/py-tuner-android).
 
-## Sin publicar
+## 1.5 — 2026-12-08
 
 - Una lectura más estable y más precisa en cuerdas reales, con el mismo
   análisis de py-tuner. La fundamental de una cuerda real suele mecerse

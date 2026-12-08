@@ -1,4 +1,4 @@
-# py-tuner para Android 1.4: descripción
+# py-tuner para Android 1.5: descripción
 
 ## Análisis
 

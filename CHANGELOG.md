@@ -4,7 +4,7 @@ All notable changes to py-tuner for Android, the Android version of
 [py-tuner](https://github.com/nivaca/py-tuner). The source is on
 [GitHub](https://github.com/nivaca/py-tuner-android).
 
-## Unreleased
+## 1.5 — 2026-12-08
 
 - A steadier and more precise reading on real strings, the same analysis
   as py-tuner's. The fundamental of a real string often wavers by a few
