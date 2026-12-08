@@ -86,6 +86,8 @@ class Tuner(settings: Settings, val rate: Int) {
     lateinit var stabilizer: Stabilizer
         private set
     val noise = NoiseFloor()
+    // the string sounding, as it is learnt over its frames
+    val model = StringModel()
     private var held: Pair<Int, Int?>? = null  // (nota, cuerda) con que se compara ahora
     private var envelope = 0.0
     private var envTime: Double? = null
@@ -125,6 +127,8 @@ class Tuner(settings: Settings, val rate: Int) {
             minClarity = clarity)
         if (old == null || old.fmin != fmin || old.fmax != fmax || old.periods != s.periods) {
             stabilizer = Stabilizer()
+            // lo aprendido de una cuerda es de esa cuerda: otro instrumento u otro margen empieza de cero
+            model.reset()
         }
         stabilizer.window = if (steady) max(s.smoothing, STEADY_WINDOW) else s.smoothing
         stabilizer.attack = if (steady) STEADY_ATTACK else 0.0
@@ -172,7 +176,11 @@ class Tuner(settings: Settings, val rate: Int) {
         val learned = if (settings.learnNoise) noise.gate() else null
         if (learned != null) gate = max(gate, learned)
         detector.minLevel = gate
-        val est = detector.analyze(samples, prefer)
+        // La cuerda que suena, como se ha ido aprendiendo: su B y cuánto fiarse de cada parcial
+        val heldB = model.inharmonicity(prefer)
+        val trust = if (heldB != null) model.trust() else null
+        val est = detector.analyze(samples, prefer, heldB, trust)
+        model.learn(est, heldB)
         val smooth = stabilizer.push(now, est.frequency, onset)
         noise.update(est.level, est.found || smooth != null, now)
         if (smooth == null) {

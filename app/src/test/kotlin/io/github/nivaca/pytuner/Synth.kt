@@ -90,3 +90,30 @@ fun phoneBass(f1: Double = 41.2034, corner: Double = 200.0, order: Int = 4, snrD
     val sd = 0.03 / 10.0.pow(snrDb / 20)
     return DoubleArray(n) { y[it] * g + rng.nextGaussian() * sd }
 }
+
+/** A string whose first partial F1 wavers DEPTH cents, BEAT times a second, while the others hold still.
+ *
+ * So beats the fundamental of a real string (its two planes of vibration, the body); the first partial is the
+ * loudest, as through a good microphone. */
+fun wavering(f1: Double = 110.0, seconds: Double = 3.0, b: Double = 2e-4, depth: Double = 4.0, beat: Double = 3.0,
+             seed: Long = 2): DoubleArray {
+    val rng = Random(seed)
+    val n = (seconds * RATE).toInt()
+    val f0 = f1 / sqrt(1 + b)
+    val x = DoubleArray(n)
+    for (h in 1..12) {
+        val fn = h * f0 * sqrt(1 + b * h * h)
+        val start = rng.nextDouble() * 2 * PI
+        val a = (if (h == 1) 2.0 else 1.0) / h
+        for (i in 0 until n) {
+            val t = i.toDouble() / RATE
+            var phase = 2 * PI * fn * t + start
+            // la frecuencia se mece ±DEPTH cents: su fase, integrada
+            if (h == 1) phase += fn * (2.0.pow(depth / 1200) - 1) * sin(2 * PI * beat * t) / beat
+            x[i] += a * exp(-0.3 * t) * sin(phase)
+        }
+    }
+    val peak = x.maxOf { abs(it) }
+    for (i in 0 until n) x[i] = x[i] * 0.5 / peak + rng.nextGaussian() * 0.002
+    return x
+}

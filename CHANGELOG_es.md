@@ -4,6 +4,18 @@ Los cambios de py-tuner para Android, la versión para Android de
 [py-tuner](https://github.com/nivaca/py-tuner). El código está en
 [GitHub](https://github.com/nivaca/py-tuner-android).
 
+## Sin publicar
+
+- Una lectura más estable y más precisa en cuerdas reales, con el mismo
+  análisis de py-tuner. La fundamental de una cuerda real suele mecerse
+  unos cents (baten sus dos planos de vibración), mientras sus parciales
+  altas se quedan quietas; y ajustadas en un solo cuadro, la altura y la
+  inarmonicidad se compensan una con otra. La app aprende ahora, a lo
+  largo de los cuadros de la nota que suena, la inarmonicidad de la cuerda
+  y cuán estable es cada parcial, y se fía más de las estables. En
+  grabaciones reales de guitarra la lectura se mueve un 40 % menos de un
+  cuadro al siguiente, sin más notas falsas.
+
 ## 1.4 — 2026-12-01
 
 - El código y las versiones están solo en GitHub; el repositorio de Codeberg

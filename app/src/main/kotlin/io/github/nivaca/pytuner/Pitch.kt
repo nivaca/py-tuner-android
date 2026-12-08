@@ -38,13 +38,15 @@ import kotlin.math.sqrt
  * frequency: the first partial in Hz (0.0 when no pitch was found). clarity: the height of the chosen NSDF peak,
  * 0..1 (1 = perfectly periodic). level: the RMS level of the frame in dBFS, in the band of the notes
  * (Detector.bandLevel). inharmonicity: the fitted B
- * coefficient (0.0 when it could not be fitted). harmonics: how many partials took part in the fit. */
+ * coefficient (0.0 when it could not be fitted). harmonics: how many partials took part in the fit; partials, which
+ * (StringModel learns from them). */
 data class Estimate(
     val frequency: Double,
     val clarity: Double,
     val level: Double,
     val inharmonicity: Double = 0.0,
     val harmonics: Int = 0,
+    val partials: List<Partial> = emptyList(),
 ) {
     val found get() = frequency > 0.0
 }
@@ -278,8 +280,12 @@ object Pitch {
      * Each harmonic up to MAX_HARMONICS (and below Nyquist·0.9) is located exactly; those weaker than FLOOR_DB
      * below the strongest, or not clearly above the noise floor, are dropped. Then (f_n/n)² = f0²·(1 + B·n²) is
      * fitted by weighted least squares (weights (n·A_n)², which is how the variance of each estimate falls),
-     * and the first partial is f0·√(1+B). */
-    fun refine(x: DoubleArray, rate: Double, fGuess: Double, maxHarmonics: Int = 16, floorDb: Double = -50.0):
+     * and the first partial is f0·√(1+B).
+     *
+     * With INHARMONICITY (the B already known of the string), the first partial comes instead from every partial
+     * with B held there (heldFirst), each weighted further by its TRUST; the B returned is still this frame's own. */
+    fun refine(x: DoubleArray, rate: Double, fGuess: Double, maxHarmonics: Int = 16, floorDb: Double = -50.0,
+               inharmonicity: Double? = null, trust: Map<Int, Double>? = null):
         Triple<Double, Double, List<Partial>> {
         val win = blackmanHarris(x.size)
         var wsum = 0.0
@@ -320,7 +326,30 @@ object Pitch {
         }
         val partials = ns.indices.map { Partial(ns[it], fs[it], am[it]) }
         if (f0 <= 0) return Triple(0.0, 0.0, partials)
+        // Con el B de la cuerda ya sabido, el cuadro no lo vuelve a adivinar: así f0 y B no se compensan entre sí.
+        if (inharmonicity != null && partials.isNotEmpty()) {
+            return Triple(heldFirst(partials, inharmonicity, trust), b, partials)
+        }
         return Triple(f0 * sqrt(1 + b), b, partials)
+    }
+
+    /** The first partial from PARTIALS, with the inharmonicity held at B. TRUST: a factor (0..1] for each
+     * partial number, how steady it has been; a partial not in it gets the lowest one there. */
+    fun heldFirst(partials: List<Partial>, b: Double, trust: Map<Int, Double>? = null): Double {
+        // Uno que aún no tiene historia (recién salido del ruido) no vale más que el peor conocido
+        val low = trust?.values?.minOrNull() ?: 1.0
+        var sw = 0.0
+        var swf = 0.0
+        for (p in partials) {
+            val n = p.n.toDouble()
+            // Cada parcial dice dónde está la primera, si B es el de la cuerda: f_1 = f_n·√(1+B) / (n·√(1+B·n²))
+            val one = p.frequency * sqrt(1 + b) / (n * sqrt(1 + b * n * n))
+            // los mismos pesos del ajuste libre, (n·A_n)², por la confianza
+            val w = (n * p.amplitude).pow(2) * (trust?.get(p.n) ?: low)
+            sw += w
+            swf += w * one
+        }
+        return swf / sw
     }
 
     /** Which found peaks count as harmonics: strong enough (FLOOR times the strongest, and above NOISE) and still
@@ -634,8 +663,10 @@ class Detector(
     /** Samples a caller should keep: enough for both stages at the lowest note. */
     val history: Int get() = max(coarseSize, fineSize(fmin))
 
-    /** The pitch of the most recent samples (the end of SAMPLES); PREFER, the note already sounding, if any. */
-    fun analyze(samples: DoubleArray, prefer: Double? = null): Estimate {
+    /** The pitch of the most recent samples (the end of SAMPLES); PREFER, the note already sounding, if any;
+     * INHARMONICITY and TRUST, what is known of its string (StringModel), if anything. */
+    fun analyze(samples: DoubleArray, prefer: Double? = null, inharmonicity: Double? = null,
+                trust: Map<Int, Double>? = null): Estimate {
         if (samples.isEmpty()) return Estimate(0.0, 0.0, Double.NEGATIVE_INFINITY)
         // the newest samples, which the level is measured on
         val lastN = min(samples.size, Pitch.MIN_FINE * 2)
@@ -689,9 +720,93 @@ class Detector(
             // pobre: mejor ninguna, hasta que haya muestras.
             return Estimate(0.0, clarity, level)
         }
-        val (freq, b, partials) = Pitch.refine(x.copyOfRange(x.size - size, x.size), rate, guess, maxHarmonics)
+        val (freq, b, partials) = Pitch.refine(x.copyOfRange(x.size - size, x.size), rate, guess, maxHarmonics,
+            inharmonicity = inharmonicity, trust = trust)
         // El refinamiento no debe alejarse del período: si lo hace, algo lo engañó, y el cuadro no dice nada.
         if (freq <= 0 || abs(Notes.cents(freq, guess)) > 60) return Estimate(0.0, clarity, level)
-        return Estimate(freq, clarity, level, b, partials.size)
+        return Estimate(freq, clarity, level, b, partials.size, partials)
+    }
+}
+
+/** What is learnt of the string sounding over its frames: its inharmonicity, and how steady each partial is.
+ *
+ * Fitted in one frame, f0 and B trade off one against the other: a frame that reads B high reads the first partial
+ * low, and on a real string that swing (several cents) is most of the noise of the reading. And the fundamental of
+ * a real string often wavers on its own (its two planes of vibration beat), while its upper partials hold still.
+ * So B is averaged over the frames, and each partial is trusted by how little it has wandered: the weight of the
+ * fit is (n·A_n)² times V/(V + its variance). */
+class StringModel {
+    // la frecuencia de la nota que se aprende (0: ninguna)
+    var reference = 0.0
+        private set
+    var b = 0.0
+        private set
+    var frames = 0
+        private set
+    // por número de parcial: (media en cents, varianza, cuadros)
+    private val partials = HashMap<Int, Triple<Double, Double, Int>>()
+    val partialCount get() = partials.size
+
+    fun reset() {
+        reference = 0.0
+        b = 0.0
+        frames = 0
+        partials.clear()
+    }
+
+    /** The B to hold for the note PREFER (the one sounding), or null while it is not known yet. */
+    fun inharmonicity(prefer: Double?): Double? {
+        if (prefer == null || frames < MODEL_FRAMES || reference <= 0) return null
+        // otra nota: lo aprendido no le sirve
+        if (abs(Notes.cents(prefer, reference)) > MODEL_CENTS) return null
+        return b
+    }
+
+    /** V/(V + variance) of each partial seen in enough frames. */
+    fun trust(): Map<Int, Double> =
+        partials.filterValues { it.third >= MODEL_FRAMES }.mapValues { TRUST_VARIANCE / (TRUST_VARIANCE + it.value.second) }
+
+    /** Takes what the frame EST says; HELD, the B the frame was analysed with (null: none). */
+    fun learn(est: Estimate, held: Double?) {
+        if (!est.found) return
+        if (reference <= 0 || abs(Notes.cents(est.frequency, reference)) > MODEL_CENTS) {
+            // A new note: everything starts over
+            reset()
+            reference = est.frequency
+        }
+        // B, only from frames with enough partials to tell it
+        if (est.harmonics >= 4) {
+            frames += 1
+            // al principio una media simple; luego, una que olvida poco a poco
+            b += (est.inharmonicity - b) * max(1.0 / frames, MODEL_RATE)
+        }
+        if (held == null) return
+        // Lo que dice cada parcial de la primera (con el B sostenido), en cents absolutos
+        for (p in est.partials) {
+            val n = p.n.toDouble()
+            val one = p.frequency * sqrt(1 + held) / (n * sqrt(1 + held * n * n))
+            val off = Notes.cents(one, est.frequency)
+            // far from all the others: another sound, not a partial
+            if (abs(off) > MODEL_CENTS) continue
+            val c = off + 1200 * ln(est.frequency) / ln(2.0)
+            val (mean0, var0, k0) = partials[p.n] ?: Triple(c, 0.0, 0)
+            val k = k0 + 1
+            val r = c - mean0
+            val g = max(1.0 / k, TRUST_RATE)
+            // (la varianza se mide alrededor de la media propia de la parcial, no de la lectura: así no se refuerza
+            // a sí misma la parcial que va ganando)
+            val variance = if (k > 1) var0 + (r * r - var0) * g else 0.0
+            partials[p.n] = Triple(mean0 + g * r, variance, k)
+        }
+    }
+
+    companion object {
+        // How many frames before what is learnt is used, how far (cents) another note is, how fast B and the
+        // steadiness of the partials forget, and V, the variance (cents²) at which a partial counts half
+        const val MODEL_FRAMES = 4
+        const val MODEL_CENTS = 50.0
+        const val MODEL_RATE = 0.03
+        const val TRUST_RATE = 0.1
+        const val TRUST_VARIANCE = 1.0
     }
 }

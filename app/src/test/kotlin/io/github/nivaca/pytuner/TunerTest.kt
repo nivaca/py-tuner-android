@@ -7,7 +7,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.abs
 import kotlin.math.pow
+import kotlin.math.sqrt
 
 class TunerTest {
     private fun detuned(midi: Int, c: Double, a4: Double = 440.0) = Notes.frequency(midi, a4) * 2.0.pow(c / 1200)
@@ -267,5 +269,18 @@ class TunerTest {
                          Settings(learnNoise = false, minLevel = -90.0))) {
             assertFalse(Tuner(s, RATE).analyzeAll(room).any { it.raw > 0 })
         }
+    }
+
+    @Test
+    fun aWaveringFundamentalDoesNotShakeTheReading() {
+        // La fundamental se mece ±4 cents; las demás parciales, quietas: la lectura sigue a estas
+        val rs = Tuner(Settings(), RATE).analyzeAll(wavering()).filter { it.time > 1.0 }
+        val raw = rs.filter { it.raw > 0 }.map { cents(it.raw, 110.0) }
+        val shown = rs.filter { it.active }.map { cents(it.frequency, 110.0) }
+        assertTrue(raw.size > 60 && shown.size == rs.size)
+        // each frame within a few tenths of a cent, and what is shown within two
+        val mean = raw.average()
+        assertTrue("sd", sqrt(raw.sumOf { (it - mean) * (it - mean) } / raw.size) < 0.3)
+        assertTrue("shown", shown.maxOf { abs(it) } < 0.2)
     }
 }

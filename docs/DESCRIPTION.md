@@ -256,10 +256,35 @@ not move: it is still served from Codeberg's pages, at
 APK there, so nothing changes for whoever added it to F-Droid.
 
 
+10. A steadier reading
+----------------------
+
+I was still not satisfied with how steady the reading was, on the phone
+and on the computer, so the analysis changed in py-tuner first and then
+here, line for line. On the real guitar recordings that py-tuner is
+measured with, the fundamental of a string wandered 4 cents either way
+from frame to frame, while its fourth and fifth partials held within less
+than one: the two planes of vibration of a real string beat, and the
+fundamental most. The fit weighted each partial by its loudness only, so
+the fundamental ruled it; and in one frame the pitch and the inharmonicity
+B traded off, a frame that read B high reading the note low.
+
+`StringModel`, in `Pitch.kt`, now learns the string sounding over its
+frames. It averages B, and once four frames have told it, each frame takes
+its first partial from all its partials with B held there; it also learns
+how much each partial wanders around its own mean, and weighs it by
+V/(V + that variance), with V one cent squared. A partial without history
+gets the lowest trust of the others, and another note starts everything
+over. On py-tuner's recordings the reading moves 40 % less from one frame
+to the next, and the false notes are as before; on a synthetic string
+whose fundamental wavers 4 cents, each frame comes within 0.2 cents of
+the truth instead of 1.9.
+
+
 Testing
 -------
 
-There are 91 tests in Kotlin, run on the JVM, and 20 in Python.
+There are 94 tests in Kotlin, run on the JVM, and 20 in Python.
 The first ones are those of py-tuner, translated: the transform against its
 definition and against its inverse; the selection against a sort; the note
 names, their reading and the instruments; the detector on the open strings of
@@ -276,7 +301,8 @@ a ringing string not, and a note from silence that waits); a gliding double
 bass string, which the steady response holds to less than half the
 movement of the normal one; a bass's low E through a phone's microphone,
 read within 0.2 s of the pluck and shown most of the time while it fades,
-and the room alone without a pitch; the low-pass; the noise floor; the strobe, whose bands move
+and the room alone without a pitch; a string whose fundamental wavers, read
+from its steady partials, and the model of the string; the low-pass; the noise floor; the strobe, whose bands move
 one, two and four stripes a second per cent and stand still on a stiff string
 with its inharmonicity; the needle's scales, the spectrum, the texts and the
 reference tone; and the tuning fork (its pitch on E1, a change of note
@@ -292,5 +318,5 @@ the right note within two tenths of a cent.
 
 Without the texts of `LICENSES/` and the documentation, py-tuner for Android
 has 65 files of its own (code, layouts, texts, build files, the store texts,
-tests and tools) with about 8,490 lines: 3,890 of Kotlin in the app, 1,280
+tests and tools) with about 8,680 lines: 3,990 of Kotlin in the app, 1,360
 in its tests and 2,090 in the tools.

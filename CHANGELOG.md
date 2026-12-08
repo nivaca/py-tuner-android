@@ -4,6 +4,18 @@ All notable changes to py-tuner for Android, the Android version of
 [py-tuner](https://github.com/nivaca/py-tuner). The source is on
 [GitHub](https://github.com/nivaca/py-tuner-android).
 
+## Unreleased
+
+- A steadier and more precise reading on real strings, the same analysis
+  as py-tuner's. The fundamental of a real string often wavers by a few
+  cents (its two planes of vibration beat), while its upper partials hold
+  still; and fitted in a single frame, the pitch and the inharmonicity
+  trade off one against the other. The app now learns, over the frames of
+  the note sounding, the string's inharmonicity and how steady each of its
+  partials is, and trusts the steady ones more. On real guitar recordings
+  the reading moves 40 % less from one frame to the next, with no more
+  false notes.
+
 ## 1.4 — 2026-12-01
 
 - The source and the releases are on GitHub only; the Codeberg repository

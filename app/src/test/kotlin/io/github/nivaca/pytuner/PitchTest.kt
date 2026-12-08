@@ -8,6 +8,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.Random
 import kotlin.math.abs
+import kotlin.math.pow
 import kotlin.math.sqrt
 
 class PitchTest {
@@ -241,5 +242,38 @@ class PitchTest {
         assertEquals(0.0, mid.maxOf { abs(y[it] - low[it]) }, 1e-3)
         val high = Pitch.lowpass(sine(1600.0), RATE.toDouble(), 400.0)
         assertTrue(Pitch.levelDb(high, RATE / 4, RATE / 2) < Pitch.levelDb(sine(1600.0)) - 46)
+    }
+
+    @Test
+    fun heldFirstPutsEveryPartialOnTheFirst() {
+        // Parciales exactos de una cuerda con B conocido: con B sostenido, todas dicen lo mismo
+        val b = 3e-4
+        val f1 = 82.41
+        val f0 = f1 / sqrt(1 + b)
+        val ps = (1..8).map { Partial(it, it * f0 * sqrt(1 + b * it * it), 1.0 / it) }
+        assertEquals(0.0, cents(Pitch.heldFirst(ps, b), f1), 1e-9)
+        // a partial not trusted at all counts for nothing
+        val bad = ps.mapIndexed { i, p -> if (i == 0) p.copy(frequency = p.frequency * 2.0.pow(10.0 / 1200)) else p }
+        val trust = (2..8).associateWith { 1.0 } + (1 to 1e-9)
+        assertEquals(0.0, cents(Pitch.heldFirst(bad, b, trust), f1), 1e-3)
+    }
+
+    @Test
+    fun stringModelLearnsAndStartsOver() {
+        val model = StringModel()
+        // nada sabido aún: no se sostiene ningún B
+        assertEquals(null, model.inharmonicity(110.0))
+        val ps = (1..6).map { Partial(it, 110.0 * it * sqrt(1 + 2e-4 * it * it) / sqrt(1 + 2e-4), 1.0 / it) }
+        val est = Estimate(110.0, 0.99, -20.0, 2e-4, 6, ps)
+        repeat(StringModel.MODEL_FRAMES) { model.learn(est, null) }
+        assertEquals(2e-4, model.inharmonicity(110.0)!!, 1e-12)
+        // another note is not this string
+        assertEquals(null, model.inharmonicity(220.0))
+        repeat(StringModel.MODEL_FRAMES) { model.learn(est, 2e-4) }
+        // partials that never moved are fully trusted
+        assertTrue(model.trust().values.min() > 0.99)
+        model.learn(Estimate(147.0, 0.99, -20.0, 0.0, 6), null)
+        assertEquals(null, model.inharmonicity(147.0))
+        assertEquals(0, model.partialCount)
     }
 }
