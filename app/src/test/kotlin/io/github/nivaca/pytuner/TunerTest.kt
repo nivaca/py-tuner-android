@@ -170,7 +170,7 @@ class TunerTest {
         assertFalse(weak.any { it.active })
         assertTrue(weak.last().gate > -55)
         assertTrue(case(25.0, true).any { it.active })
-        // Sin aprender el ruido, el tono débil pasa (solo cuenta el nivel fijo, -60 dBFS).
+        // Sin aprender el ruido, el tono débil pasa (solo cuenta el nivel fijo, -80 dBFS).
         assertTrue(case(5.0, false).any { it.active })
     }
 
@@ -282,5 +282,37 @@ class TunerTest {
         val mean = raw.average()
         assertTrue("sd", sqrt(raw.sumOf { (it - mean) * (it - mean) } / raw.size) < 0.3)
         assertTrue("shown", shown.maxOf { abs(it) } < 0.2)
+    }
+
+    @Test
+    fun theMarginIsASetting() {
+        // El afinador usa el margen de la configuración sobre el ruido aprendido
+        val rng = java.util.Random(3)
+        val room = DoubleArray(2 * RATE) { 10.0.pow(-50.0 / 20) * rng.nextGaussian() }
+        val gates = listOf(2.0, 12.0).map { Tuner(Settings(noiseMargin = it), RATE).analyzeAll(room).last().gate }
+        assertEquals(10.0, gates[1] - gates[0], 0.01)
+    }
+
+    @Test
+    fun aFadingNoteIsReadUnderTheOldLevel() {
+        // Una cuerda que se apaga en un cuarto callado (ruido a -70 dBFS): se lee aún bajo -60 dBFS, el nivel de
+        // antes, y el cuarto solo no da altura
+        val rng = java.util.Random(5)
+        val hiss = 10.0.pow(-70.0 / 20)
+        val note = string(110.0, seconds = 8.0, snrDb = null, decay = 0.6)
+        val x = DoubleArray(RATE + note.size) { (if (it >= RATE) 0.3 * note[it - RATE] else 0.0) + hiss * rng.nextGaussian() }
+        val read = Tuner(Settings(), RATE).analyzeAll(x).filter { it.raw > 0 && abs(cents(it.raw, 110.0)) < 50 }
+        assertTrue(read.minOf { it.level } < -64)
+        val room = DoubleArray(5 * RATE) { hiss * rng.nextGaussian() }
+        assertFalse(Tuner(Settings(), RATE).analyzeAll(room).any { it.raw > 0 })
+    }
+
+    @Test
+    fun aPluckUnderTheGateIsNoPluck() {
+        val tuner = Tuner(Settings(), RATE)
+        val quiet = string(110.0, seconds = 0.5, snrDb = null).map { it * 0.001 }.toDoubleArray()
+        val loud = string(110.0, seconds = 0.5, snrDb = null)
+        assertFalse(tuner.onset(quiet, 0.5, -60.0))
+        assertTrue(tuner.onset(loud, 0.55, -60.0))
     }
 }

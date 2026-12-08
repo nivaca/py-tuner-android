@@ -280,11 +280,25 @@ to the next, and the false notes are as before; on a synthetic string
 whose fundamental wavers 4 cents, each frame comes within 0.2 cents of
 the truth instead of 1.9.
 
+Then, trying it on the phone, I found that a note fading out was dropped
+while I could still hear it. The fixed level of -60 dBFS cut it, and under
+it the 10 dB a sound had to stand over the room's learned noise. On a
+string fading in a quiet room, with the hiss at -70 dBFS, the reading
+stopped at -60 dB; with the fixed level at -80 dBFS it went on to -68 dB
+with a margin of 10 dB, -72 with 6, and -76 with none, and the room alone
+gave no pitch with any of them. The fixed level is now -80 dBFS and the
+margin 6 dB, which became a setting, "Over the noise (dB)", as in
+py-tuner. The settings store every value, so a lower default would not
+have reached the phones that had the app; settings that have no margin
+yet and still hold the -60 that came with them take the new level. A
+pluck, which lets a new note in sooner, must now pass the same gate as
+the analysis, so that a bump of the room's noise is not one.
+
 
 Testing
 -------
 
-There are 94 tests in Kotlin, run on the JVM, and 20 in Python.
+There are 98 tests in Kotlin, run on the JVM, and 20 in Python.
 The first ones are those of py-tuner, translated: the transform against its
 definition and against its inverse; the selection against a sort; the note
 names, their reading and the instruments; the detector on the open strings of
@@ -302,7 +316,9 @@ bass string, which the steady response holds to less than half the
 movement of the normal one; a bass's low E through a phone's microphone,
 read within 0.2 s of the pluck and shown most of the time while it fades,
 and the room alone without a pitch; a string whose fundamental wavers, read
-from its steady partials, and the model of the string; the low-pass; the noise floor; the strobe, whose bands move
+from its steady partials, and the model of the string; a fading string read
+under the old level of -60 dBFS, the margin over the noise, and old settings
+taking the new level; the low-pass; the noise floor; the strobe, whose bands move
 one, two and four stripes a second per cent and stand still on a stiff string
 with its inharmonicity; the needle's scales, the spectrum, the texts and the
 reference tone; and the tuning fork (its pitch on E1, a change of note

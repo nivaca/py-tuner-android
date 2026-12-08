@@ -24,6 +24,7 @@ object Store {
         put("accidentals", s.accidentals)
         put("min_level", s.minLevel)
         put("learn_noise", s.learnNoise)
+        put("noise_margin", s.noiseMargin)
         put("smoothing", s.smoothing)
         put("periods", s.periods)
         put("response", s.response)
@@ -73,12 +74,16 @@ object Store {
                 custom.add(CustomTuning(e.optString("instrument"), e.optString("name"), strings))
             }
         }
+        // Un archivo de antes de noise_margin con el nivel de fábrica de entonces: toma el de ahora, más bajo (nadie
+        // lo eligió; venía puesto)
+        val old = !o.has("noise_margin") && num("min_level", d.minLevel) == Settings.OLD_MIN_LEVEL
+        val minLevel = if (old) d.minLevel else num("min_level", d.minLevel)
         val string = o.opt("string").let { if (it is Number && it.toDouble() >= 0) it.toInt() else null }
         return Settings(
             a4 = num("a4", d.a4), instrument = str("instrument", d.instrument), tuning = str("tuning", d.tuning),
             string = string, names = str("names", d.names), accidentals = str("accidentals", d.accidentals),
-            source = str("source", d.source), minLevel = num("min_level", d.minLevel),
-            learnNoise = bool("learn_noise", d.learnNoise), smoothing = num("smoothing", d.smoothing),
+            source = str("source", d.source), minLevel = minLevel,
+            learnNoise = bool("learn_noise", d.learnNoise), noiseMargin = num("noise_margin", d.noiseMargin), smoothing = num("smoothing", d.smoothing),
             periods = num("periods", d.periods), response = str("response", d.response), tolerance = num("tolerance", d.tolerance),
             display = str("display", d.display), strobeMode = str("strobe_mode", d.strobeMode),
             showTrace = bool("show_trace", d.showTrace), needleScale = str("needle_scale", d.needleScale),

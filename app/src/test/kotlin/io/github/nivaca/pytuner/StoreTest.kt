@@ -36,7 +36,7 @@ class StoreTest {
     @Test
     fun roundTrip() {
         val s = Settings(a4 = 442.5, instrument = "bass", tuning = "5-string", string = 1, names = "latin",
-            accidentals = "both", source = "mic", minLevel = -50.0, learnNoise = false, smoothing = 0.8,
+            accidentals = "both", source = "mic", minLevel = -50.0, learnNoise = false, noiseMargin = 4.0, smoothing = 0.8,
             periods = 20.0, tolerance = 2.0, display = "strobe", strobeMode = "harmonics", showTrace = false,
             needleScale = "fine", showSpectrum = true, offsets = mapOf("E" to -1.5), transpose = 2, capo = 3,
             response = "steady",
@@ -98,5 +98,21 @@ class StoreTest {
             for (t in i.tunings) if (t.name !in listOf("Drop D", "Drop C", "DADGAD")) assertTrue(t.name, Names.tr(t.name, "es") != t.name)
         }
         assertEquals("Guitar", Names.tr("Guitar", "en"))
+    }
+
+    @Test
+    fun anOldFileTakesTheNewLevel() {
+        // Un archivo de antes, con el -60 que venía de fábrica: toma el de ahora, más bajo
+        val old = Store.fromJson("""{"min_level": -60.0, "a4": 442.0}""")
+        assertEquals(Settings.DEFAULT_MIN_LEVEL, old.minLevel, 0.0)
+        assertEquals(442.0, old.a4, 0.0)
+        assertTrue(old.minLevel < -60.0)
+        // a level chosen, or a file that already has the margin, is kept
+        assertEquals(-55.0, Store.fromJson("""{"min_level": -55.0}""").minLevel, 0.0)
+        val kept = Store.fromJson("""{"min_level": -60.0, "noise_margin": 4.0}""")
+        assertEquals(-60.0, kept.minLevel, 0.0)
+        assertEquals(4.0, kept.noiseMargin, 0.0)
+        // fuera del margen (0 a 30 dB): el de fábrica
+        assertEquals(NoiseFloor.GATE_DB, Settings(noiseMargin = 40.0).validated().noiseMargin, 0.0)
     }
 }

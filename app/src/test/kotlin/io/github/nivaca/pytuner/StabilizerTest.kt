@@ -141,6 +141,8 @@ class StabilizerTest {
         assertNull(f.gate())
         feedFloor(f, -50.0, false, 0.3, 1.0)
         assertEquals(-50.0 + NoiseFloor.GATE_DB, f.gate()!!, 0.5)
+        // el margen es un ajuste
+        assertEquals(-47.0, f.gate(3.0)!!, 0.5)
     }
 
     @Test

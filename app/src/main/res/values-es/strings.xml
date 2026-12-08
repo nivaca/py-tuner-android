@@ -67,7 +67,9 @@
     <string name="ignore_below">Ignorar por debajo de (dBFS)</string>
     <string name="min_level_help">Los sonidos más débiles se ignoran. Súbalo en un cuarto ruidoso.</string>
     <string name="learn_noise">Aprender el ruido del cuarto</string>
-    <string name="learn_noise_help">Ignorar lo que no sobresale 10 dB del ruido de fondo, aprendido mientras no suena nada. Quítelo para leer las colas más débiles de una nota.</string>
+    <string name="learn_noise_help">Ignorar lo que no sobresale del ruido de fondo, aprendido mientras no suena nada. Quítelo para leer las colas más débiles de una nota.</string>
+    <string name="over_the_noise">Sobre el ruido (dB)</string>
+    <string name="noise_margin_help">Cuánto debe sobresalir un sonido del ruido del cuarto para analizarlo: menos lee más tiempo una nota que se apaga; más ignora más el cuarto.</string>
     <string name="response">Respuesta</string>
     <string name="response_normal">Normal</string>
     <string name="response_steady">Estable (contrabajo)</string>

@@ -133,6 +133,12 @@ object Dialogs {
         help(col, str(R.string.min_level_help))
         val learn = check(col, str(R.string.learn_noise), s.learnNoise)
         help(col, str(R.string.learn_noise_help))
+        label(col, str(R.string.over_the_noise))
+        val margin = number(col, plain(s.noiseMargin), signed = false, decimal = true)
+        help(col, str(R.string.noise_margin_help))
+        // solo cuenta si se aprende el ruido
+        margin.isEnabled = s.learnNoise
+        learn.setOnCheckedChangeListener { _, on -> margin.isEnabled = on }
         label(col, str(R.string.smoothing))
         val smoothing = number(col, plain(s.smoothing), signed = false, decimal = true)
         help(col, str(R.string.smoothing_help))
@@ -193,7 +199,7 @@ object Dialogs {
                     needleScale = Settings.NEEDLE_SCALES[scale.selectedItemPosition],
                     showTrace = trace.isChecked, showSpectrum = spectrum.isChecked, keepScreenOn = screen.isChecked,
                     tolerance = tolerance.double(s.tolerance), minLevel = minLevel.double(s.minLevel),
-                    learnNoise = learn.isChecked, smoothing = smoothing.double(s.smoothing),
+                    learnNoise = learn.isChecked, noiseMargin = margin.double(s.noiseMargin), smoothing = smoothing.double(s.smoothing),
                     periods = periods.double(s.periods), response = Settings.RESPONSES[response.selectedItemPosition],
                     transpose = transpose.int(s.transpose),
                     capo = capo.int(s.capo),

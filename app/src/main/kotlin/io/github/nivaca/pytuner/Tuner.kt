@@ -168,14 +168,15 @@ class Tuner(settings: Settings, val rate: Int) {
 
     /** The reading after the newest SAMPLES (their end is at time NOW, in seconds). */
     fun analyze(samples: DoubleArray, now: Double): Reading {
-        val onset = onset(samples, now)
-        // La nota que suena orienta la elección de la octava, salvo justo después de pulsar.
-        val prefer = if (stabilizer.recentOnset(now)) null else stabilizer.centreFrequency()
-        // La puerta: el nivel fijo, o el ruido del cuarto aprendido y 10 dB más, el mayor de los dos.
+        // La puerta: el nivel fijo, o el ruido del cuarto aprendido y noiseMargin dB más, el mayor de los dos.
         var gate = settings.minLevel
-        val learned = if (settings.learnNoise) noise.gate() else null
+        val learned = if (settings.learnNoise) noise.gate(settings.noiseMargin) else null
         if (learned != null) gate = max(gate, learned)
         detector.minLevel = gate
+        // (a pluck must pass the same gate: with the fixed level low, a bump of the room's noise is no pluck)
+        val onset = onset(samples, now, gate)
+        // La nota que suena orienta la elección de la octava, salvo justo después de pulsar.
+        val prefer = if (stabilizer.recentOnset(now)) null else stabilizer.centreFrequency()
         // La cuerda que suena, como se ha ido aprendiendo: su B y cuánto fiarse de cada parcial
         val heldB = model.inharmonicity(prefer)
         val trust = if (heldB != null) model.trust() else null
@@ -204,7 +205,7 @@ class Tuner(settings: Settings, val rate: Int) {
     }
 
     /** Whether the newest samples are a pluck: their level jumps ONSET_RATIO over the envelope. */
-    private fun onset(samples: DoubleArray, now: Double): Boolean {
+    internal fun onset(samples: DoubleArray, now: Double, gate: Double = settings.minLevel): Boolean {
         val n = max(1, (HOP * rate).toInt())
         val from = max(0, samples.size - n)
         var sum = 0.0
@@ -214,7 +215,7 @@ class Tuner(settings: Settings, val rate: Int) {
         val last = envTime
         val env = envelope
         val dt = if (last == null) HOP else max(0.0, now - last)
-        val onset = amp > ONSET_RATIO * env && 20 * log10(amp + 1e-12) > settings.minLevel
+        val onset = amp > ONSET_RATIO * env && 20 * log10(amp + 1e-12) > gate
         // la envolvente sigue al nivel, más despacio cuanto más largo ONSET_ENVELOPE_S
         val k = if (dt > 0) 1 - exp(-dt / ONSET_ENVELOPE_S) else 1.0
         envelope = env + (amp - env) * k

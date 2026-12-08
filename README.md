@@ -65,8 +65,8 @@ What it does
   spread out.
 - A steady response for the double bass, whose pitch moves as it sounds:
   the attack of each pluck left out, a longer average and a slower needle.
-- Sounds that don't stand 10 dB over the room's noise, learned while
-  nothing plays, are ignored.
+- Sounds that don't stand 6 dB over the room's noise, learned while
+  nothing plays, are ignored (a setting).
 - Offsets of a few cents for any note (menu > Note offsets), the names
   transposed for a transposing instrument, a capo, and a reference tone
   (the button with a quarter note: the locked string, or the note shown, or A4).

@@ -22,8 +22,9 @@ data class Settings(
     val names: String = "english",
     val accidentals: String = "sharps",
     val source: String = "raw",
-    val minLevel: Double = -60.0,
+    val minLevel: Double = DEFAULT_MIN_LEVEL,
     val learnNoise: Boolean = true,
+    val noiseMargin: Double = NoiseFloor.GATE_DB,
     val smoothing: Double = 0.5,
     val periods: Double = 16.0,
     val response: String = "normal",
@@ -50,6 +51,9 @@ data class Settings(
         val SOURCES = listOf("raw", "mic")
         // Note offsets go up to this many cents either way
         const val MAX_OFFSET = 50.0
+        // El nivel más bajo que se analiza (dBFS). Antes era -60: la cola de una nota se perdía mientras aún se oía
+        const val DEFAULT_MIN_LEVEL = -80.0
+        const val OLD_MIN_LEVEL = -60.0
     }
 
     /** Una copia en la que cada valor que no sirve vuelve al de fábrica. */
@@ -66,6 +70,7 @@ data class Settings(
             source = if (source in SOURCES) source else good.source,
             minLevel = ok(minLevel, -120.0, 0.0, good.minLevel),
             learnNoise = learnNoise,
+            noiseMargin = ok(noiseMargin, 0.0, 30.0, good.noiseMargin),
             smoothing = ok(smoothing, 0.05, 5.0, good.smoothing),
             periods = ok(periods, 4.0, 64.0, good.periods),
             response = if (response in RESPONSES) response else good.response,

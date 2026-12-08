@@ -7,7 +7,7 @@
  * dB, mientras no suena nada más fuerte; cuando algo sobresale, solo sube muy
  * despacio, para alcanzar un cuarto que se volvió más ruidoso; y mientras
  * suena una nota no sube nunca (una nota sostenida, o un seno, se volverían el
- * fondo), solo baja. Un sonido cuenta si queda GATE_DB sobre ese piso. Hasta
+ * fondo), solo baja. Un sonido cuenta si queda unos dB sobre ese piso (GATE_DB, o los de la configuración). Hasta
  * conocer el fondo (LEARN_S de silencio), la puerta no cierra nada.
  */
 package io.github.nivaca.pytuner
@@ -21,7 +21,7 @@ class NoiseFloor {
         // Something this far over the floor is playing: the floor doesn't learn it (it only creeps toward it)
         const val PLAY_DB = 6.0
         // A sound must stand this far over the floor to be analysed
-        const val GATE_DB = 10.0
+        const val GATE_DB = 6.0
         // Seconds of background the floor needs before it gates anything
         const val LEARN_S = 0.5
         // Con qué constante de tiempo sigue el piso al nivel (sin nada sonando) y con cuál se arrastra hacia un sonido
@@ -60,11 +60,11 @@ class NoiseFloor {
         learned += dt
     }
 
-    /** The level a sound must reach (dBFS), or null while the floor is not known yet. */
-    fun gate(): Double? {
+    /** The level a sound must reach (dBFS), MARGIN dB over the floor, or null while the floor is not known yet. */
+    fun gate(margin: Double = GATE_DB): Double? {
         val f = floor ?: return null
         if (learned < LEARN_S) return null
-        return f + GATE_DB
+        return f + margin
     }
 
     fun reset() {

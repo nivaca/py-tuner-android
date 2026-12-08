@@ -15,6 +15,12 @@ All notable changes to py-tuner for Android, the Android version of
   partials is, and trusts the steady ones more. On real guitar recordings
   the reading moves 40 % less from one frame to the next, with no more
   false notes.
+- A fading note is read for longer. The fixed level under which sounds are
+  ignored is now -80 dBFS (it was -60), and a sound must stand 6 dB over
+  the room's learned noise (it was 10). That margin is a new setting,
+  "Over the noise (dB)". Settings that still have the old -60, which came
+  with the app, take the new level. A pluck must now pass the same gate,
+  so a bump in the room's noise is not taken for one.
 
 ## 1.4 — 2026-12-01
 
