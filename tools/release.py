@@ -90,6 +90,11 @@ DESCRIPTION = ('Release a new version of py-tuner for Android on GitHub, '
                'from the "Unreleased" sections of the changelogs.')
 
 
+#  Quien firma la etiqueta lleva el correo de la clave, para que
+#  GitHub la muestre como verificada (no cambia el de los commits)
+TAGGER = ('-c', 'user.email=nicolasvaughan@proton.me')
+
+
 def zenodo_token() -> bool:
     """Whether tools/zenodo.py finds a Zenodo token, in $ZENODO_TOKEN or
     in the desktop keyring (secret-tool)."""
@@ -347,7 +352,7 @@ one is for, and what the analysis learnt from other free tuners.
         run('git', 'add', GRADLE, *PENDING, 'docs/DESCRIPTION.md',
             'docs/DESCRIPCIÓN_es.md', *notes)
         run('git', 'commit', '--quiet', '--message', f'v{name}')
-        run('git', 'tag', '--sign', '--local-user', self.key, '--message',
+        run('git', *TAGGER, 'tag', '--sign', '--local-user', self.key, '--message',
             f'py-tuner for Android {name}', f'v{name}', capture=False)
 
     def sums(self, apk: str):
