@@ -18,6 +18,15 @@ grave, y distingue la nota de su octava, de su duodécima y del ruido de la
 pulsación.
 
 
+Capturas de pantalla
+--------------------
+
+<p>
+<a href="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="200" alt="Un A2 afinado, en modo cromático"></a>
+<a href="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="200" alt="La cuerda A2 de una guitarra, 31 cents alta"></a>
+</p>
+
+
 Instalación
 -----------
 
@@ -162,8 +171,9 @@ correrlo otra vez publica lo que falte.
 F-Droid
 -------
 
-La descripción, el icono y las notas de cada versión para F-Droid están en
-`fastlane/metadata/android/` (en inglés y en español). La receta de
+La descripción, el icono, las capturas y las notas de cada versión para
+F-Droid están en `fastlane/metadata/android/` (en inglés y en español;
+las capturas, en inglés). La receta de
 compilación para el repositorio de F-Droid es
 `fdroid/io.github.nivaca.pytuner.yml`: compila la etiqueta `vVERSIÓN` desde
 la carpeta `app` y encuentra las versiones nuevas por sus etiquetas.

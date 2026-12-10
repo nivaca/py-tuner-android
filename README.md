@@ -18,6 +18,15 @@ string, and it tells the right note from its octave, its twelfth and the
 noise of a pluck.
 
 
+Screenshots
+-----------
+
+<p>
+<a href="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="200" alt="An A2 in tune, chromatic"></a>
+<a href="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="200" alt="A guitar's A string 31 cents sharp"></a>
+</p>
+
+
 Installing
 ----------
 
@@ -159,8 +168,9 @@ tagging, running it again publishes what is missing.
 F-Droid
 -------
 
-The description, the icon and the notes of each version for F-Droid are in
-`fastlane/metadata/android/` (in English and Spanish). The build recipe for
+The description, the icon, the screenshots and the notes of each version
+for F-Droid are in `fastlane/metadata/android/` (in English and Spanish;
+the screenshots in English). The build recipe for
 F-Droid's own repository is `fdroid/io.github.nivaca.pytuner.yml`: it builds
 the tag `vVERSION` from the folder `app`, and finds new versions by their
 tags. `tools/check_reproducible.py [VERSION]` checks, as F-Droid would, that
