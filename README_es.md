@@ -45,10 +45,10 @@ ella, se añade a mano en Obtainium con la dirección
 
 También está en mi propio repositorio de F-Droid, con los mismos APK
 firmados, de modo que cada uno actualiza al otro: en F-Droid (o Droid-ify,
-Neo Store), añada el repositorio `https://nivaca.codeberg.page/fdroid/repo`,
+Neo Store), añada el repositorio `https://nicolasvaughan.org/fdroid/repo`,
 cuya clave tiene la huella
 `E930B855E234BD2DE4F083D454DA0195549005D91A89309F9A3E5510D71E2E46`; la página
-<https://nivaca.codeberg.page/fdroid/> lo añade con un toque.
+<https://nicolasvaughan.org/fdroid/> lo añade con un toque.
 
 
 Qué hace
