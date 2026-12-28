@@ -6,15 +6,20 @@ All notable changes to py-tuner for Android, the Android version of
 
 ## Unreleased
 
+- The public key, `GPG-KEY-py-tuner-android.asc`, and the
+  tags of the releases carry only nicolasvaughan@proton.me. The key is the
+  same one, and the earlier signatures are still valid.
+- `tools/zenodo.py` collects the deposit in `build/zenodo/`, no longer in
+  `dist/`, which keeps only the release; `upload --resume` finishes a
+  draft whose upload was cut, and sends only the files that are missing.
 - The Zenodo deposit holds the source of the tag as a `.zip`
   (`py-tuner-android-VERSION-source.zip`, made by `git archive`), with its
   signature, a signed `SHA256SUMS` and the public key; before, it was a
   `.tar.gz`. `tools/zenodo.py` still takes a deposit with a `.tar.gz`, as
   older drafts have.
 - The release script (`tools/release.py`) makes the tag with
-  nicolasvaughan@proton.me, the address of the signing key, as the
-  tagger's, so that GitHub shows the tag as verified; the commits keep
-  their own address.
+  the address of the signing key as the tagger's, so that GitHub shows
+  the tag as verified.
 
 ## 1.5 — 2026-12-08
 

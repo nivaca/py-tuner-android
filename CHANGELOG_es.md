@@ -6,15 +6,20 @@ Los cambios de py-tuner para Android, la versión para Android de
 
 ## Sin publicar
 
+- La clave pública, `GPG-KEY-py-tuner-android.asc`, y las
+  etiquetas de las versiones llevan solo nicolasvaughan@proton.me. La clave
+  es la misma, y las firmas anteriores siguen siendo válidas.
+- `tools/zenodo.py` reúne el depósito en `build/zenodo/` y ya no en
+  `dist/`, donde queda solo la versión; `upload --resume` termina un
+  borrador cuya subida se cortó y sube solo los archivos que faltan.
 - El depósito de Zenodo lleva el código de la etiqueta en un `.zip`
   (`py-tuner-android-VERSIÓN-source.zip`, hecho con `git archive`), con su
   firma, un `SHA256SUMS` firmado y la clave pública; antes era un `.tar.gz`.
   `tools/zenodo.py` sigue aceptando un depósito con `.tar.gz`, como los
   borradores de antes.
 - El guion de publicación (`tools/release.py`) pone la etiqueta con
-  nicolasvaughan@proton.me, la dirección de la clave de firma, como la de
-  quien etiqueta, para que GitHub la muestre como verificada; los commits
-  conservan la suya.
+  la dirección de la clave de firma como la de quien etiqueta, para que
+  GitHub la muestre como verificada.
 
 ## 1.5 — 2026-12-08
 

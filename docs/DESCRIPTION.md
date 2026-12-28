@@ -298,7 +298,7 @@ the analysis, so that a bump of the room's noise is not one.
 Testing
 -------
 
-There are 98 tests in Kotlin, run on the JVM, and 20 in Python.
+There are 98 tests in Kotlin, run on the JVM, and 28 in Python.
 The first ones are those of py-tuner, translated: the transform against its
 definition and against its inverse; the selection against a sort; the note
 names, their reading and the instruments; the detector on the open strings of
@@ -334,5 +334,5 @@ the right note within two tenths of a cent.
 
 Without the texts of `LICENSES/` and the documentation, py-tuner for Android
 has 65 files of its own (code, layouts, texts, build files, the store texts,
-tests and tools) with about 8,680 lines: 3,990 of Kotlin in the app, 1,360
-in its tests and 2,090 in the tools.
+tests and tools) with about 8,830 lines: 3,990 of Kotlin in the app, 1,360
+in its tests and 2,240 in the tools.

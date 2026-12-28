@@ -38,7 +38,7 @@ En orden:
    el APK nuevo en el repositorio de F-Droid propio y lo publica
    (../fdroid-repo/tools/update.py --publish), si ese proyecto está junto
    a este; si falla, solo avisa, porque la versión ya está publicada;
-8. reúne el depósito para Zenodo en dist/zenodo/ (tools/zenodo.py
+8. reúne el depósito para Zenodo en build/zenodo/ (tools/zenodo.py
    collect: el árbol de la etiqueta, firmado, con SHA256SUMS y la clave
    pública, cada firma comprobada con solo esa clave), antes de subir
    nada a GitHub, y al final, salvo con --no-zenodo, lo sube a Zenodo
@@ -92,7 +92,7 @@ DESCRIPTION = ('Release a new version of py-tuner for Android on GitHub, '
 
 #  Quien firma la etiqueta lleva el correo de la clave, para que
 #  GitHub la muestre como verificada (no cambia el de los commits)
-TAGGER = ('-c', 'user.email=nivaca@fastmail.com')
+TAGGER = ('-c', 'user.email=nicolasvaughan@proton.me')
 
 
 def zenodo_token() -> bool:
