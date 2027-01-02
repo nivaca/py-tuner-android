@@ -20,6 +20,8 @@ All notable changes to py-tuner for Android, the Android version of
 - The release script (`tools/release.py`) makes the tag with
   the address of the signing key as the tagger's, so that GitHub shows
   the tag as verified.
+- The documentation was revised, in English and in Spanish: plainer wording,
+  no contractions, and curly quotes in the Spanish.
 
 ## 1.5 — 2026-12-08
 

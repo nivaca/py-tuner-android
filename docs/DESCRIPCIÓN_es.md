@@ -12,11 +12,11 @@ Del escritorio quedan fuera la interfaz de la terminal, la línea de comandos, l
 
 Cada módulo de py-tuner tiene aquí su archivo de Kotlin, con sus nombres, sus constantes y sus comentarios: `Notes.kt` (las notas y sus nombres), `Instruments.kt` (los instrumentos y las afinaciones), `Pitch.kt` (el detector: el período grueso por el método de McLeod, la elección de la octava por la prominencia de los armónicos y la frecuencia fina de todas las parciales, con la inarmonicidad), `Stabilizer.kt` (la lectura estable), `NoiseFloor.kt` (el ruido del cuarto), `Strobe.kt` (el estroboscopio, que demodula el sonido en cada parcial), `Tuner.kt` (la nota o la cuerda con que se compara), `Display.kt` (las cifras, la escala de la aguja, el espectro y sus picos) y `Tone.kt` (el tono de referencia, una cuerda pulsada sintética). `Fft.kt` hace la transformada de Fourier que en py-tuner hacía numpy.
 
-`Listener.kt` toma el sonido del micrófono en un hilo, en un búfer circular de cuatro segundos, y lo analiza en otro cada 25 ms, como el LiveTuner de py-tuner. `MainActivity.kt` es la ventana, ordenada como la del escritorio; `Views.kt`, sus dibujos (la aguja, el estroboscopio, la historia, el espectro y el nivel), con los colores de py-tuner; `Dialogs.kt`, la configuración, las desviaciones, las afinaciones propias, las licencias y el «Acerca de». `Settings.kt` y `Store.kt` guardan la configuración en las preferencias de la app como el mismo JSON del `settings.json` de py-tuner, con las mismas claves.
+`Listener.kt` toma el sonido del micrófono en un hilo, en un búfer circular de cuatro segundos, y lo analiza en otro cada 25 ms, como el LiveTuner de py-tuner. `MainActivity.kt` es la ventana, ordenada como la del escritorio; `Views.kt`, sus dibujos (la aguja, el estroboscopio, la historia, el espectro y el nivel), con los colores de py-tuner; `Dialogs.kt`, la configuración, las desviaciones, las afinaciones propias, las licencias y el “Acerca de”. `Settings.kt` y `Store.kt` guardan la configuración en las preferencias de la app como el mismo JSON del `settings.json` de py-tuner, con las mismas claves.
 
 Ajustados en un solo cuadro, la altura y la inarmonicidad B se compensan, y la fundamental de una cuerda real se mece unos cents mientras sus parciales altas se quedan quietas. Por eso `StringModel`, en `Pitch.kt`, aprende la cuerda que suena, como en py-tuner: promedia su B, que cada cuadro sostiene luego al sacar la fundamental de todas sus parciales, y pondera cada parcial por V/(V + su varianza alrededor de su propia media), con V un cent al cuadrado.
 
-Una nota que se apagaba se perdía mientras aún se oía: el nivel fijo bajó de -60 a -80 dBFS, y el margen sobre el ruido del cuarto, de 10 a 6 dB, que ahora se ajusta («Sobre el ruido»).
+Una nota que se apagaba se perdía mientras aún se oía: el nivel fijo bajó de -60 a -80 dBFS, y el margen sobre el ruido del cuarto, de 10 a 6 dB, que ahora se ajusta (“Sobre el ruido”).
 
 La decisión principal fue dejar Python. Con Chaquopy, como en py-words, el APK habría llevado Python y numpy, unos treinta megabytes por arquitectura; en Kotlin, sin código nativo, pesa menos de 200 KB y corre en cualquier procesador. La ventana usa los controles de Android, sin bibliotecas fuera del sistema.
 
@@ -30,7 +30,7 @@ La transformada es de base 2: una señal real de N muestras se transforma como u
 
 ### La velocidad
 
-En el Moto g55 del autor, un cuadro del modo cromático tardaba 38 ms, más que los 25 entre cuadro y cuadro. Bajó a 23 ms: el filtro paso alto se completa con los ceros que pide su respuesta y no con tantos como muestras (una transformada de la mitad), las magnitudes se calculan con una raíz y no con `Math.hypot`, el cuartil del fondo se busca por selección y no ordenando, la ganancia del filtro y las ventanas se guardan, y el NSDF del paso grueso se reutiliza. Si un cuadro tarda más de 25 ms, el siguiente empieza en seguida, en lugar de esperar al próximo múltiplo de 25 ms como py-tuner.
+En el Moto g55 del autor, un cuadro del modo cromático tardaba 38 ms, más que los 25 entre cuadro y cuadro. Bajó a 23 ms: el filtro paso alto se completa con los ceros que pide su respuesta y no con tantos como muestras (una transformada de la mitad), las magnitudes se calculan con una raíz y no con `Math.hypot`, el cuartil del fondo se busca por selección y no ordenando, la ganancia del filtro y las ventanas se guardan, y el NSDF del paso grueso se reutiliza. Si un cuadro tarda más de 25 ms, el siguiente empieza enseguida, en lugar de esperar al próximo múltiplo de 25 ms como py-tuner.
 
 ### El micrófono
 
@@ -69,7 +69,7 @@ py-tuner para Android es software libre, bajo la Licencia Pública General de GN
 
 ## Ambiente
 
-Fue desarrollado en noviembre de 2026 en Fedora 45, con el SDK de Android de línea de comandos (sin Android Studio; plataforma 36, build-tools 36.1), Java 25 y Gradle 9.9, y medido en un Moto g55 5G con Android 16. El código está en GitHub (https://github.com/nivaca/py-tuner-android); las versiones, con el APK firmado, `SHA256SUMS`, sus firmas de OpenPGP (con la clave de py-tuner) y la clave pública, se publican allí, y también en el repositorio de F-Droid del autor (https://nivaca.codeberg.page/fdroid/repo) y, el código de cada versión, en Zenodo.
+Fue desarrollado en noviembre de 2026 en Fedora 45, con el SDK de Android de línea de comandos (sin Android Studio; plataforma 36, build-tools 36.1), Java 25 y Gradle 9.9, y medido en un Moto g55 5G con Android 16. El código está en GitHub (https://github.com/nivaca/py-tuner-android); las versiones, con el APK firmado, `SHA256SUMS`, sus firmas de OpenPGP (con la clave de py-tuner) y la clave pública, se publican allí, y también en el repositorio de F-Droid del autor (https://nicolasvaughan.org/fdroid/repo) y, el código de cada versión, en Zenodo.
 
 Se instala abriendo el APK en el teléfono, con Obtainium o desde ese repositorio de F-Droid. Para compilarlo, con el SDK en `local.properties`: `./gradlew installDebug`; `tools/test.sh` corre las pruebas, y `python3 tools/release.py` publica una versión. La configuración se guarda en las preferencias de la app (`shared_prefs/settings.xml`, con el JSON de py-tuner bajo la clave `settings`), y se borra al desinstalarla.
 

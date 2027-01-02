@@ -134,12 +134,12 @@ and tunings.
 The tools of the release were taken from Slowdown, my Android version of
 py-slowdown: one command publishes a version from the changelogs, builds the
 APK from its signed tag, signs it and its sums with the key of py-tuner,
-checks every signature with only the public key, releases it on GitHub,
-puts it in my F-Droid repository and publishes the source on Zenodo. It was changed so that the first time it releases the version
-written in the build, 1.0, instead of the next one. The app has its own
-Android signing key, kept out of git. The recipe for F-Droid's own
-repository is in `fdroid/`, with the texts and the icon of the store in
-`fastlane/`.
+checks every signature with only the public key, releases it on GitHub, puts
+it in my F-Droid repository and publishes the source on Zenodo. It was
+changed so that the first time it releases the version written in the build,
+1.0, instead of the next one. The app has its own Android signing key, kept
+out of git. The recipe for F-Droid's own repository is in `fdroid/`, with
+the texts and the icon of the store in `fastlane/`.
 
 
 6. A steady response for the double bass
@@ -251,9 +251,10 @@ releases of the app are on GitHub alone, and the copy on Codeberg is no
 longer kept up to date. The release script lost its Codeberg steps, which
 made a second release there with `tea`, and the README, the About dialog,
 the documents and the credits name GitHub only. My F-Droid repository did
-not move: it is still served from Codeberg's pages, at
-`https://nivaca.codeberg.page/fdroid/repo`, and each release still puts its
-APK there, so nothing changes for whoever added it to F-Droid.
+not move: it was still served from Codeberg's pages, and each release went
+on putting its APK there. At the end of December 2026 it moved to GitHub
+Pages as well, to `https://nicolasvaughan.org/fdroid/repo`, with the same
+key; whoever had the old address has to add the new one.
 
 
 10. A steadier reading
@@ -298,34 +299,35 @@ the analysis, so that a bump of the room's noise is not one.
 Testing
 -------
 
-There are 98 tests in Kotlin, run on the JVM, and 28 in Python.
-The first ones are those of py-tuner, translated: the transform against its
-definition and against its inverse; the selection against a sort; the note
-names, their reading and the instruments; the detector on the open strings of
-the four instruments, on noisy strings, on weak and missing fundamentals, on
-a strong second harmonic, on pure tones at four frequencies, at 44.1 and
-96 kHz, on silence, on noise and on a note out of range, and its octave
-choice; the tuner on strings detuned by known cents against the right note
-and string, with another reference A, a locked string, Drop D, offsets, a
-capo, a transposition and a noisy room; the stabilizer (a new note after a
-pluck and without one, an octave, the wait broken by a gap, the tail of a
-note read an octave down, and in the steady response the attack left out
-from its first onset, a new string taken at once after it but a fifth from
-a ringing string not, and a note from silence that waits); a gliding double
-bass string, which the steady response holds to less than half the
-movement of the normal one; a bass's low E through a phone's microphone,
-read within 0.2 s of the pluck and shown most of the time while it fades,
-and the room alone without a pitch; a string whose fundamental wavers, read
-from its steady partials, and the model of the string; a fading string read
-under the old level of -60 dBFS, the margin over the noise, and old settings
-taking the new level; the low-pass; the noise floor; the strobe, whose bands move
-one, two and four stripes a second per cent and stand still on a stiff string
-with its inharmonicity; the needle's scales, the spectrum, the texts and the
+There are 98 tests in Kotlin, run on the JVM, and 28 in Python. The first
+ones are those of py-tuner, translated: the transform against its definition
+and against its inverse; the selection against a sort; the note names, their
+reading and the instruments; the detector on the open strings of the four
+instruments, on noisy strings, on weak and missing fundamentals, on a strong
+second harmonic, on pure tones at four frequencies, at 44.1 and 96 kHz, on
+silence, on noise and on a note out of range, and its octave choice; the
+tuner on strings detuned by known cents against the right note and string,
+with another reference A, a locked string, Drop D, offsets, a capo, a
+transposition and a noisy room; the stabilizer (a new note after a pluck and
+without one, an octave, the wait broken by a gap, the tail of a note read an
+octave down, and in the steady response the attack left out from its first
+onset, a new string taken at once after it but a fifth from a ringing string
+not, and a note from silence that waits); a gliding double bass string,
+which the steady response holds to less than half the movement of the normal
+one; a bass's low E through a phone's microphone, read within 0.2 s of the
+pluck and shown most of the time while it fades, and the room alone without
+a pitch; a string whose fundamental wavers, read from its steady partials,
+and the model of the string; a fading string read under the old level of -60
+dBFS, the margin over the noise, and old settings taking the new level; the
+low-pass; the noise floor; the strobe, whose bands move one, two and four
+stripes a second per cent and stand still on a stiff string with its
+inharmonicity; the needle's scales, the spectrum, the texts and the
 reference tone; and the tuning fork (its pitch on E1, a change of note
-without a click, its fades, and its note written as the names shown are). Others check the settings: the values that do not serve, the
-JSON written and read back, a `settings.json` of py-tuner read, the editor of
-tunings, the Spanish names, and that the licences of the app and of the
-documents agree. The tests in Python check the tools of the release
+without a click, its fades, and its note written as the names shown are).
+Others check the settings: the values that do not serve, the JSON written
+and read back, a `settings.json` of py-tuner read, the editor of tunings,
+the Spanish names, and that the licences of the app and of the documents
+agree. The tests in Python check the tools of the release
 (`tools/zenodo.py`). `tools/test.sh` runs the two kinds at once.
 
 The analysis was also run on the phone, without the window, with the debug

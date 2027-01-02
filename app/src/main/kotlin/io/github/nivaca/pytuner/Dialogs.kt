@@ -2,7 +2,7 @@
 /*
  * Los diálogos de la ventana: la configuración menos frecuente (como el
  * diálogo de ajustes de py-tuner), las desviaciones de las notas, las
- * afinaciones propias, las licencias y el «Acerca de».
+ * afinaciones propias, las licencias y el “Acerca de”.
  *
  * Lo que en el escritorio es una ayuda emergente (tooltip) aquí va escrito
  * debajo de cada control, en letra pequeña: en un teléfono no hay ratón que

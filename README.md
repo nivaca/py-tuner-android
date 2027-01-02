@@ -34,7 +34,8 @@ It needs Android 10 or later, and a microphone; it asks for nothing else (it
 does not use the internet). The signed APK of each version is in the
 [releases on GitHub](https://github.com/nivaca/py-tuner-android/releases).
 
-[![Get it on Obtainium](docs/img/badge_obtainium.png)](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.nivaca.pytuner%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fnivaca%2Fpy-tuner-android%22%2C%22author%22%3A%22nivaca%22%2C%22name%22%3A%22py-tuner%22%7D)
+[![Get it on
+Obtainium](docs/img/badge_obtainium.png)](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.nivaca.pytuner%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fnivaca%2Fpy-tuner-android%22%2C%22author%22%3A%22nivaca%22%2C%22name%22%3A%22py-tuner%22%7D)
 
 With [Obtainium](https://github.com/ImranR98/Obtainium) the phone installs the
 newest release and then each new one over the old. The badge adds the app to
@@ -74,11 +75,11 @@ What it does
   spread out.
 - A steady response for the double bass, whose pitch moves as it sounds:
   the attack of each pluck left out, a longer average and a slower needle.
-- Sounds that don't stand 6 dB over the room's noise, learned while
-  nothing plays, are ignored (a setting).
+- Sounds that do not stand 6 dB over the room's noise, learned while nothing
+  plays, are ignored (a setting).
 - Offsets of a few cents for any note (menu > Note offsets), the names
-  transposed for a transposing instrument, a capo, and a reference tone
-  (the button with a quarter note: the locked string, or the note shown, or A4).
+  transposed for a transposing instrument, a capo, and a reference tone (the
+  button with a quarter note: the locked string, or the note shown, or A4).
 - A tuning fork (the button with a tuning fork): the same note sounds until
   it is stopped, and while it sounds a row lets you choose its note (A, A♯,
   B...) and octave, or move it a semitone with ♭ and ♯. It follows another
@@ -94,7 +95,7 @@ What it does
 - In English and Spanish, as the phone is set (or as chosen in Settings, on
   Android 13 and later).
 
-What py-tuner has and this version doesn't: the terminal interface, the
+What py-tuner has and this version does not: the terminal interface, the
 command line, the reading of WAV recordings, and the choice of a sound card
 and its channel (the phone has its microphone).
 
@@ -146,35 +147,34 @@ under `## Unreleased` in `CHANGELOG.md` and `## Sin publicar` in
 
     python3 tools/release.py [--version X.Y] [--dry-run] [--yes]
 
-It runs all the tests first, and stops if one fails. It raises
-`versionCode` and `versionName` (1.0 to 1.1, unless `--version` says
-otherwise; the first time, it releases the version written in
-`app/build.gradle.kts`), gives those two sections the version and today's
-date, puts the version in `docs/`, and writes the notes for the stores. It
-commits (`vX.Y`), signs the tag, and builds the signed APK from the tag, as
-F-Droid needs; if the build fails, it undoes the commit and the tag. It
-writes `dist/SHA256SUMS` and its signature `SHA256SUMS.asc`, and checks every
-signature, and the tag's, as a user would, with only the public key; if one
-fails, nothing is published. Then it pushes `main` and the tag to `origin`
-(GitHub), makes the release there with the APK,
-`SHA256SUMS`, their `.asc` and the public key, with notes taken from the
-changelog, puts the APK in my F-Droid repository, and publishes the source
-of the tag on Zenodo. It asks before changing anything, and `--dry-run`
-only says what it would do. It needs `gh`, `gpg` with the key of the
-project, a clean `main` and `keystore.properties`. If it stops after
-tagging, running it again publishes what is missing.
+It runs all the tests first, and stops if one fails. It raises `versionCode`
+and `versionName` (1.0 to 1.1, unless `--version` says otherwise; the first
+time, it releases the version written in `app/build.gradle.kts`), gives
+those two sections the version and today's date, puts the version in
+`docs/`, and writes the notes for the stores. It commits (`vX.Y`), signs the
+tag, and builds the signed APK from the tag, as F-Droid needs; if the build
+fails, it undoes the commit and the tag. It writes `dist/SHA256SUMS` and its
+signature `SHA256SUMS.asc`, and checks every signature, and the tag's, as a
+user would, with only the public key; if one fails, nothing is published.
+Then it pushes `main` and the tag to `origin` (GitHub), makes the release
+there with the APK, `SHA256SUMS`, their `.asc` and the public key, with
+notes taken from the changelog, puts the APK in my F-Droid repository, and
+publishes the source of the tag on Zenodo. It asks before changing anything,
+and `--dry-run` only says what it would do. It needs `gh`, `gpg` with the
+key of the project, a clean `main` and `keystore.properties`. If it stops
+after tagging, running it again publishes what is missing.
 
 
 F-Droid
 -------
 
-The description, the icon, the screenshots and the notes of each version
-for F-Droid are in `fastlane/metadata/android/` (in English and Spanish;
-the screenshots in English). The build recipe for
-F-Droid's own repository is `fdroid/io.github.nivaca.pytuner.yml`: it builds
-the tag `vVERSION` from the folder `app`, and finds new versions by their
-tags. `tools/check_reproducible.py [VERSION]` checks, as F-Droid would, that
-the tag builds again into the APK of the release, apart from the signature.
+The description, the icon, the screenshots and the notes of each version for
+F-Droid are in `fastlane/metadata/android/` (in English and Spanish; the
+screenshots in English). The build recipe for F-Droid's own repository is
+`fdroid/io.github.nivaca.pytuner.yml`: it builds the tag `vVERSION` from the
+folder `app`, and finds new versions by their tags.
+`tools/check_reproducible.py [VERSION]` checks, as F-Droid would, that the
+tag builds again into the APK of the release, apart from the signature.
 
 
 Documentation

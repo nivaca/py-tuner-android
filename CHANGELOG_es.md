@@ -21,6 +21,8 @@ Los cambios de py-tuner para Android, la versión para Android de
 - El guion de publicación (`tools/release.py`) pone la etiqueta con
   la dirección de la clave de firma como la de quien etiqueta, para que
   GitHub la muestre como verificada.
+- La documentación, revisada en español y en inglés, con comillas “ ” en
+  español.
 
 ## 1.5 — 2026-12-08
 
@@ -36,7 +38,7 @@ Los cambios de py-tuner para Android, la versión para Android de
 - Una nota que se apaga se lee durante más tiempo. El nivel fijo bajo el
   cual se ignoran los sonidos es ahora -80 dBFS (era -60), y un sonido
   debe sobresalir 6 dB del ruido aprendido del cuarto (eran 10). Ese
-  margen es un ajuste nuevo, «Sobre el ruido (dB)». Una configuración que
+  margen es un ajuste nuevo, “Sobre el ruido (dB)”. Una configuración que
   aún tenga el -60 de fábrica toma el nivel nuevo. Una pulsación debe
   pasar ahora la misma puerta, así que un golpe del ruido del cuarto no se
   toma por una.
@@ -61,14 +63,14 @@ Los cambios de py-tuner para Android, la versión para Android de
 
 ## 1.2 — 2026-11-28
 
-- Las notas graves por el micrófono de un teléfono, como el Mi grave de
-  un bajo, se leen en seguida tras pulsar y ya no se pierden mientras se
-  apagan. El micrófono deja débil la fundamental de una cuerda grave, y
-  las parciales altas de la cuerda, que suben, hacían parecer el sonido
-  menos periódico de lo que es: ahora la claridad se juzga otra vez sobre
-  las parciales bajas de la altura hallada. El nivel que compara la
-  puerta de ruido se mide solo en la banda de las notas, donde el ruido
-  del cuarto es menor.
+- Las notas graves por el micrófono de un teléfono, como el Mi grave de un
+  bajo, se leen enseguida tras pulsar y ya no se pierden mientras se apagan.
+  El micrófono deja débil la fundamental de una cuerda grave, y las
+  parciales altas de la cuerda, que suben, hacían parecer el sonido menos
+  periódico de lo que es: ahora la claridad se juzga otra vez sobre las
+  parciales bajas de la altura hallada. El nivel que compara la puerta de
+  ruido se mide solo en la banda de las notas, donde el ruido del cuarto es
+  menor.
 - El medidor de nivel muestra ese nivel en la banda de las notas, que en
   un cuarto ruidoso queda algunos decibelios bajo el de antes.
 
